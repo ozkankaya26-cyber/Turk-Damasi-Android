@@ -1,0 +1,3595 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Türk Daması &amp; Klasik Dama</title>
+<style>
+  /* ========== CSS TEMA DEĞİŞKENLERİ ========== */
+  :root {
+    --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --bg-app: radial-gradient(circle at 30% 20%, #2f241b 0%, #1d150f 60%, #120d09 100%);
+    --bg-panel: rgba(38, 28, 20, 0.88);
+    --bg-panel-solid: #261c14;
+    --bg-card: rgba(54, 40, 29, 0.78);
+    --bg-card-active: rgba(112, 78, 44, 0.55);
+    --bg-input: rgba(24, 17, 12, 0.75);
+    --border-color: rgba(214, 175, 118, 0.22);
+    --border-strong: rgba(226, 185, 118, 0.55);
+    --text-primary: #f6ede0;
+    --text-secondary: #cdbca4;
+    --text-muted: #9e8a71;
+    --accent: #d9a04a;
+    --accent-hover: #ebb663;
+    --accent-text: #1c130a;
+    --danger: #e0614f;
+    --success: #5cb874;
+    --board-frame: #3a2314;
+    --board-frame-border: #6e4727;
+    --shadow-lg: 0 18px 42px rgba(0, 0, 0, 0.55);
+    --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.35);
+    --radius-lg: 16px;
+    --radius-md: 11px;
+    --radius-sm: 8px;
+  }
+
+  [data-theme="dark"] {
+    --bg-app: radial-gradient(circle at 30% 20%, #1b2029 0%, #11141a 60%, #0a0c10 100%);
+    --bg-panel: rgba(23, 27, 35, 0.9);
+    --bg-panel-solid: #171b23;
+    --bg-card: rgba(34, 40, 52, 0.8);
+    --bg-card-active: rgba(74, 110, 168, 0.28);
+    --bg-input: rgba(14, 17, 23, 0.85);
+    --border-color: rgba(148, 163, 184, 0.18);
+    --border-strong: rgba(96, 165, 250, 0.55);
+    --text-primary: #f1f5f9;
+    --text-secondary: #cbd5e1;
+    --text-muted: #8592a6;
+    --accent: #eab308;
+    --accent-hover: #facc15;
+    --accent-text: #14171d;
+    --danger: #f87171;
+    --success: #4ade80;
+    --board-frame: #1e232d;
+    --board-frame-border: #384152;
+  }
+
+  /* ========== TEMEL SIFIRLAMA ========== */
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    font-family: var(--font-sans);
+    background: var(--bg-app);
+    color: var(--text-primary);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* ========== ANA DÜZEN (MASAÜSTÜ KAYDIRMASIZ) ========== */
+  .app-shell {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    max-height: 100dvh;
+    padding: 10px 16px 12px;
+    gap: 10px;
+    overflow: hidden;
+  }
+
+  /* Üst Başlık Çubuğu */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 14px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+    backdrop-filter: blur(12px);
+    flex-shrink: 0;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: linear-gradient(145deg, var(--accent), #9e6b21);
+    display: grid;
+    place-items: center;
+    color: var(--accent-text);
+    box-shadow: inset 0 1px 2px rgba(255,255,255,0.45), 0 3px 8px rgba(0,0,0,0.35);
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  .brand-subtitle {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: nowrap;
+  }
+
+  /* Ana 3 Sütunlu Oyun Alanı */
+  .workspace {
+    display: grid;
+    grid-template-columns: 248px minmax(280px, 1fr) 268px;
+    gap: 14px;
+    flex: 1;
+    min-height: 0;
+    align-items: stretch;
+  }
+
+  /* Yan Paneller */
+  .side-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .panel-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-lg);
+    padding: 12px;
+    box-shadow: var(--shadow-sm);
+    backdrop-filter: blur(10px);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .panel-title {
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* Oyuncu Kartları */
+  .player-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: border-color 0.25s, background 0.25s, box-shadow 0.25s;
+  }
+
+  .player-card.active {
+    border-color: var(--border-strong);
+    background: var(--bg-card-active);
+    box-shadow: 0 0 0 1px rgba(217, 160, 74, 0.22), 0 6px 18px rgba(0, 0, 0, 0.28);
+  }
+
+  .player-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .player-identity {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+
+  .piece-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    box-shadow: inset 0 2px 4px rgba(255,255,255,0.35), 0 2px 6px rgba(0,0,0,0.45);
+    position: relative;
+  }
+
+  .piece-avatar.white {
+    background: radial-gradient(circle at 35% 30%, #fff7ea, #d9c099 65%, #a8875a 100%);
+    border: 1.5px solid #8c6a3d;
+  }
+
+  .piece-avatar.black {
+    background: radial-gradient(circle at 35% 30%, #635042, #2b2019 65%, #120d0a 100%);
+    border: 1.5px solid #7c624d;
+  }
+
+  [data-theme="dark"] .piece-avatar.white {
+    background: radial-gradient(circle at 35% 30%, #ffffff, #cbd5e1 65%, #8492a6 100%);
+    border-color: #94a3b8;
+  }
+
+  [data-theme="dark"] .piece-avatar.black {
+    background: radial-gradient(circle at 35% 30%, #4b5563, #1f2937 65%, #0f172a 100%);
+    border-color: #64748b;
+  }
+
+  .player-name {
+    font-size: 0.9rem;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .player-sub {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+  }
+
+  .clock {
+    font-family: "SF Mono", "Fira Code", ui-monospace, monospace;
+    font-size: 0.92rem;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 7px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    min-width: 60px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  .clock.low {
+    color: var(--danger);
+    border-color: var(--danger);
+    animation: pulse-clock 0.9s infinite alternate;
+  }
+
+  @keyframes pulse-clock {
+    from { opacity: 1; }
+    to { opacity: 0.55; }
+  }
+
+  .captured-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    min-height: 22px;
+  }
+
+  .captured-dots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px;
+    align-items: center;
+    flex: 1;
+  }
+
+  .cap-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.4);
+  }
+
+  .cap-dot.white {
+    background: radial-gradient(circle at 30% 30%, #fff6e6, #b89868);
+    border: 1px solid #7d5f37;
+  }
+
+  .cap-dot.black {
+    background: radial-gradient(circle at 30% 30%, #5c493b, #1d1510);
+    border: 1px solid #705845;
+  }
+
+  .adv-badge {
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 99px;
+    background: rgba(92, 184, 116, 0.2);
+    color: var(--success);
+    border: 1px solid rgba(92, 184, 116, 0.35);
+    flex-shrink: 0;
+  }
+
+  .piece-count-text {
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  /* Durum Kutusu */
+  .status-banner {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .status-main {
+    font-size: 0.88rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .status-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+    flex-shrink: 0;
+  }
+
+  .status-dot.thinking {
+    animation: pulse-dot 0.7s infinite alternate;
+  }
+
+  @keyframes pulse-dot {
+    from { transform: scale(0.85); opacity: 0.5; }
+    to { transform: scale(1.2); opacity: 1; }
+  }
+
+  .status-detail {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    line-height: 1.35;
+  }
+
+  .status-detail.forced {
+    color: #f6c453;
+    font-weight: 600;
+  }
+
+  /* Kurallar & Bilgi Kutusu (Sol Alt) */
+  .mini-rules {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    font-size: 0.76rem;
+    line-height: 1.48;
+    color: var(--text-secondary);
+    padding-right: 4px;
+  }
+
+  .mini-rules li {
+    margin-left: 15px;
+    margin-bottom: 5px;
+  }
+
+  .mini-rules strong {
+    color: var(--text-primary);
+  }
+
+  /* Merkez Tahta Alanı */
+  .board-stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    min-height: 0;
+    position: relative;
+  }
+
+  .board-frame {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    background: var(--board-frame);
+    border: 2px solid var(--board-frame-border);
+    border-radius: 14px;
+    box-shadow: var(--shadow-lg), inset 0 2px 6px rgba(255,255,255,0.1), inset 0 -4px 10px rgba(0,0,0,0.45);
+    max-width: 100%;
+    max-height: 100%;
+    aspect-ratio: 1 / 1;
+    width: min(100%, calc(100dvh - 88px));
+  }
+
+  canvas#boardCanvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    border-radius: 6px;
+    cursor: pointer;
+    touch-action: none;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  }
+
+  /* Sağ Panel: Kontroller ve Hamle Geçmişi */
+  .controls-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+  }
+
+  .history-card {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .history-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding-right: 4px;
+  }
+
+  .history-empty {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    text-align: center;
+    padding: 18px 8px;
+    font-style: italic;
+  }
+
+  .history-row {
+    display: grid;
+    grid-template-columns: 28px 1fr 1fr;
+    gap: 4px;
+    align-items: center;
+    font-size: 0.79rem;
+    padding: 4px 7px;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.03);
+    font-family: "SF Mono", "Fira Code", ui-monospace, monospace;
+  }
+
+  .history-row:nth-child(even) {
+    background: rgba(255,255,255,0.06);
+  }
+
+  .history-num {
+    color: var(--text-muted);
+    font-size: 0.72rem;
+  }
+
+  .history-move {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  .history-move.capture {
+    color: #f5b951;
+  }
+
+  .history-move.promote {
+    color: var(--success);
+  }
+
+  .history-move.latest {
+    background: rgba(217, 160, 74, 0.2);
+    border-radius: 4px;
+    padding: 1px 4px;
+  }
+
+  /* İstatistik Şeridi */
+  .stats-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    padding-top: 6px;
+    border-top: 1px solid var(--border-color);
+  }
+
+  /* ========== BUTONLAR ========== */
+  .btn {
+    appearance: none;
+    border: 1px solid var(--border-color);
+    background: var(--bg-card);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 7px 11px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.1s, background 0.18s, border-color 0.18s, opacity 0.18s;
+    white-space: nowrap;
+  }
+
+  .btn:hover:not(:disabled) {
+    border-color: var(--border-strong);
+    background: rgba(217, 160, 74, 0.16);
+  }
+
+  .btn:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  .btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+  }
+
+  .btn-primary {
+    background: linear-gradient(145deg, var(--accent), #b67d29);
+    color: var(--accent-text);
+    border-color: transparent;
+    font-weight: 700;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: linear-gradient(145deg, var(--accent-hover), #c78b31);
+    border-color: transparent;
+  }
+
+  .btn-icon {
+    padding: 7px 9px;
+  }
+
+  .btn svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+  }
+
+  /* Kaydırma Çubuğu */
+  ::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(217, 160, 74, 0.28);
+    border-radius: 99px;
+  }
+
+  /* ========== TOAST BİLDİRİMİ ========== */
+  .toast-container {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 90;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .toast {
+    background: rgba(24, 18, 13, 0.94);
+    border: 1px solid var(--border-strong);
+    color: var(--text-primary);
+    padding: 9px 16px;
+    border-radius: 99px;
+    font-size: 0.83rem;
+    font-weight: 600;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.55);
+    backdrop-filter: blur(8px);
+    animation: toast-in 0.22s ease-out;
+  }
+
+  [data-theme="dark"] .toast {
+    background: rgba(15, 23, 42, 0.95);
+  }
+
+  .toast.warning {
+    border-color: #f5b951;
+    color: #fde3a7;
+  }
+
+  .toast.success {
+    border-color: var(--success);
+    color: #bbf7d0;
+  }
+
+  @keyframes toast-in {
+    from { opacity: 0; transform: translateY(10px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* ========== MODALLAR ========== */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 6, 4, 0.72);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 16px;
+  }
+
+  .modal-backdrop.open {
+    display: flex;
+  }
+
+  .modal {
+    background: var(--bg-panel-solid);
+    border: 1px solid var(--border-strong);
+    border-radius: 18px;
+    width: 100%;
+    max-width: 490px;
+    max-height: 92dvh;
+    overflow-y: auto;
+    padding: 20px;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    animation: modal-pop 0.2s ease-out;
+  }
+
+  @keyframes modal-pop {
+    from { opacity: 0; transform: scale(0.94); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .modal-title {
+    font-size: 1.18rem;
+    font-weight: 800;
+    letter-spacing: 0.01em;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .form-label {
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+  }
+
+  .segmented {
+    display: grid;
+    gap: 6px;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+  }
+
+  .seg-btn {
+    border: 1px solid var(--border-color);
+    background: var(--bg-input);
+    color: var(--text-secondary);
+    padding: 9px 10px;
+    border-radius: var(--radius-sm);
+    font-family: var(--font-sans);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.16s;
+    text-align: center;
+  }
+
+  .seg-btn:hover {
+    border-color: var(--border-strong);
+    color: var(--text-primary);
+  }
+
+  .seg-btn.selected {
+    background: rgba(217, 160, 74, 0.2);
+    border-color: var(--accent);
+    color: var(--text-primary);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+
+  .rules-body {
+    font-size: 0.86rem;
+    line-height: 1.55;
+    color: var(--text-secondary);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .rules-body h4 {
+    color: var(--accent);
+    font-size: 0.88rem;
+    margin-top: 4px;
+  }
+
+  .rules-body ul {
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .gameover-banner {
+    text-align: center;
+    padding: 12px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .gameover-trophy {
+    font-size: 2.8rem;
+    line-height: 1;
+  }
+
+  .gameover-result {
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--accent);
+  }
+
+  .gameover-reason {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+  }
+
+  /* ========== DUYARLI (MOBİL / DAR EKRAN) ========== */
+  @media (max-width: 1020px) {
+    .app-shell {
+      height: auto;
+      max-height: none;
+      overflow-y: auto;
+    }
+
+    .workspace {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto auto auto;
+      gap: 12px;
+    }
+
+    .board-stage {
+      order: 1;
+    }
+
+    .board-frame {
+      width: min(100%, 540px);
+    }
+
+    .side-panel.left {
+      order: 2;
+    }
+
+    .side-panel.right {
+      order: 3;
+    }
+
+    .history-card {
+      max-height: 220px;
+    }
+
+    .mini-rules-card {
+      display: none;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .app-shell {
+      padding: 8px;
+    }
+    .topbar {
+      padding: 8px 10px;
+    }
+    .brand-subtitle {
+      display: none;
+    }
+    .btn .btn-label-hide-sm {
+      display: none;
+    }
+    .board-frame {
+      padding: 7px;
+    }
+  }
+</style>
+</head>
+<body data-theme="wood">
+
+<div class="app-shell">
+  <!-- Üst Başlık -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M5 16L3 7l5.5 4L12 5l3.5 6L21 7l-2 9H5zm0 2h14v2H5v-2z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title" id="headerTitle">TÜRK DAMASI</div>
+        <div class="brand-subtitle" id="headerSubtitle">Yapay Zekaya Karşı • Orta Seviye • Süresiz</div>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button class="btn btn-primary" id="btnNewGame" title="Yeni Oyun ve Ayarlar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+        <span>Yeni Oyun</span>
+      </button>
+      <button class="btn" id="btnRules" title="Oyun Kuralları">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+        <span class="btn-label-hide-sm">Kurallar</span>
+      </button>
+      <button class="btn btn-icon" id="btnTheme" title="Temayı Değiştir">
+        <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+      <button class="btn btn-icon" id="btnMute" title="Sesi Aç / Kapat">
+        <svg id="soundIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Ana Oyun Alanı -->
+  <main class="workspace">
+    <!-- Sol Panel: Oyuncular ve Durum -->
+    <aside class="side-panel left">
+      <div class="panel-card">
+        <div class="panel-title">
+          <span>Oyuncular</span>
+          <span id="ruleBadge" style="color: var(--accent);">Türk Daması</span>
+        </div>
+
+        <!-- Siyah Oyuncu Kartı -->
+        <div class="player-card" id="cardBlack">
+          <div class="player-header">
+            <div class="player-identity">
+              <div class="piece-avatar black"></div>
+              <div style="min-width:0;">
+                <div class="player-name" id="nameBlack">Siyah (YZ)</div>
+                <div class="player-sub" id="subBlack">Orta Seviye</div>
+              </div>
+            </div>
+            <div class="clock" id="clockBlack">∞</div>
+          </div>
+          <div class="captured-row">
+            <div class="captured-dots" id="capBlackDots"></div>
+            <span class="adv-badge" id="advBlack" style="display:none;">+0</span>
+            <span class="piece-count-text" id="countBlack">16 taş</span>
+          </div>
+        </div>
+
+        <!-- Beyaz Oyuncu Kartı -->
+        <div class="player-card active" id="cardWhite">
+          <div class="player-header">
+            <div class="player-identity">
+              <div class="piece-avatar white"></div>
+              <div style="min-width:0;">
+                <div class="player-name" id="nameWhite">Beyaz</div>
+                <div class="player-sub" id="subWhite">Oyuncu</div>
+              </div>
+            </div>
+            <div class="clock" id="clockWhite">∞</div>
+          </div>
+          <div class="captured-row">
+            <div class="captured-dots" id="capWhiteDots"></div>
+            <span class="adv-badge" id="advWhite" style="display:none;">+0</span>
+            <span class="piece-count-text" id="countWhite">16 taş</span>
+          </div>
+        </div>
+
+        <!-- Anlık Durum -->
+        <div class="status-banner">
+          <div class="status-main">
+            <span class="status-dot" id="statusDot"></span>
+            <span id="statusMain">Sıra Beyaz'da</span>
+          </div>
+          <div class="status-detail" id="statusDetail">Bir taş seçin veya sürükleyin.</div>
+        </div>
+      </div>
+
+      <!-- Kısa Kural Hatırlatıcısı -->
+      <div class="panel-card mini-rules-card" style="flex:1; min-height:0;">
+        <div class="panel-title"><span>Hızlı Kurallar</span></div>
+        <ul class="mini-rules" id="miniRulesList"></ul>
+      </div>
+    </aside>
+
+    <!-- Merkez: Oyun Tahtası Canvas -->
+    <section class="board-stage">
+      <div class="board-frame">
+        <canvas id="boardCanvas" width="640" height="640" aria-label="Dama oyun tahtası"></canvas>
+      </div>
+    </section>
+
+    <!-- Sağ Panel: Aksiyonlar ve Hamle Geçmişi -->
+    <aside class="side-panel right">
+      <div class="panel-card">
+        <div class="panel-title"><span>Kontroller</span></div>
+        <div class="controls-grid">
+          <button class="btn" id="btnUndo" title="Son hamleyi geri al">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+            <span>Geri Al</span>
+          </button>
+          <button class="btn" id="btnHint" title="En iyi hamleyi göster">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.7.6 1 1.4 1 2.3h6c0-.9.3-1.7 1-2.3A7 7 0 0 0 12 2z"/></svg>
+            <span>İpucu</span>
+          </button>
+          <button class="btn" id="btnFlip" title="Tahtayı çevir">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4"/></svg>
+            <span>Çevir</span>
+          </button>
+          <button class="btn" id="btnRestart" title="Mevcut ayarlarla yeniden başlat">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>
+            <span>Sıfırla</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Hamle Geçmişi Paneli -->
+      <div class="panel-card history-card">
+        <div class="panel-title">
+          <span>Hamle Geçmişi</span>
+          <span id="moveCounter">0 hamle</span>
+        </div>
+        <div class="history-list" id="historyList">
+          <div class="history-empty">Henüz hamle yapılmadı.</div>
+        </div>
+        <div class="stats-row">
+          <span id="aiInfoLabel">YZ: Hazır</span>
+          <span id="forcedCountLabel"></span>
+        </div>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<!-- Toast Bildirim Alanı -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Yeni Oyun / Ayarlar Modalı -->
+<div class="modal-backdrop" id="modalNewGame">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="newGameTitle">
+    <div class="modal-header">
+      <div class="modal-title" id="newGameTitle">Yeni Oyun Ayarları</div>
+      <button class="btn btn-icon" id="closeNewGame" title="Kapat">✕</button>
+    </div>
+
+    <div class="form-group">
+      <span class="form-label">Kural Seti</span>
+      <div class="segmented" id="optRule">
+        <button class="seg-btn selected" data-value="turkish">Türk Daması</button>
+        <button class="seg-btn" data-value="classic">Klasik / İngiliz</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <span class="form-label">Oyun Modu</span>
+      <div class="segmented" id="optMode">
+        <button class="seg-btn selected" data-value="ai">Yapay Zekaya Karşı</button>
+        <button class="seg-btn" data-value="pvp">İki Oyunculu</button>
+      </div>
+    </div>
+
+    <div class="form-group" id="groupColor">
+      <span class="form-label">Renginiz</span>
+      <div class="segmented" id="optColor">
+        <button class="seg-btn selected" data-value="w">Beyaz (İlk Hamle)</button>
+        <button class="seg-btn" data-value="b">Siyah</button>
+      </div>
+    </div>
+
+    <div class="form-group" id="groupDifficulty">
+      <span class="form-label">Zorluk Seviyesi</span>
+      <div class="segmented" id="optDifficulty">
+        <button class="seg-btn" data-value="easy">Kolay</button>
+        <button class="seg-btn selected" data-value="medium">Orta</button>
+        <button class="seg-btn" data-value="master">Usta</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <span class="form-label">Süre Kontrolü</span>
+      <div class="segmented" id="optTime">
+        <button class="seg-btn selected" data-value="none">Süresiz</button>
+        <button class="seg-btn" data-value="3+2">3+2</button>
+        <button class="seg-btn" data-value="5+0">5+0</button>
+        <button class="seg-btn" data-value="10+0">10+0</button>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <span class="form-label">Tahta Teması</span>
+      <div class="segmented" id="optTheme">
+        <button class="seg-btn selected" data-value="wood">Ceviz &amp; Akçaağaç</button>
+        <button class="seg-btn" data-value="dark">Modern Koyu</button>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" id="btnStartConfigured" style="padding:11px; font-size:0.95rem;">
+      Oyunu Başlat
+    </button>
+  </div>
+</div>
+
+<!-- Kurallar Modalı -->
+<div class="modal-backdrop" id="modalRules">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
+    <div class="modal-header">
+      <div class="modal-title" id="rulesTitle">Oyun Kuralları</div>
+      <button class="btn btn-icon" id="closeRules" title="Kapat">✕</button>
+    </div>
+    <div class="rules-body">
+      <h4>Türk Daması (Varsayılan)</h4>
+      <ul>
+        <li>8×8 tahtada her oyuncunun <strong>16 taşı</strong> bulunur; taşlar 2. ve 3. sıralara dizilir, arka sıra boş bırakılır.</li>
+        <li>Normal taşlar <strong>ileri veya yanlara</strong> (sağ/sol) 1 kare hareket eder; çapraz ve geri hareket edemez.</li>
+        <li><strong>Zorunlu Yeme:</strong> Taş yeme fırsatı varsa oyuncu mutlaka yemelidir.</li>
+        <li><strong>En Çok Taş Yeme Zorunluluğu:</strong> Birden fazla yeme yolu varsa, en fazla rakip taşı alan hamle dizisi seçilmek zorundadır.</li>
+        <li><strong>Zincirleme Yeme:</strong> Yenen taşlar anında kaldırılır ve aynı taşla yeme sürdürülür (180° geriye dönüş yasaktır).</li>
+        <li><strong>Dama Olma:</strong> 8. sıraya ulaşan taş <strong>Dama</strong> olur (altın taç). Dama ileri, geri, sağ ve sol yönde dilediği kadar boş kare gidebilir ve yiyebilir.</li>
+        <li><strong>Oyun Sonu:</strong> Rakibin tüm taşlarını alan veya hamlesiz bırakan kazanır. 1'e 1 taş kaldığında oyun berabere biter.</li>
+      </ul>
+      <h4>Klasik / İngiliz Daması</h4>
+      <ul>
+        <li>12'şer taş yalnızca koyu karelere dizilir ve taşlar <strong>çapraz ileri</strong> hareket eder.</li>
+        <li>Yeme zorunludur; normal taşlar ileri çapraz yer.</li>
+        <li>Son sıraya ulaşan taş Şah/Dama olur ve dört çapraz yönde 1 kare hareket edip yiyebilir.</li>
+      </ul>
+    </div>
+    <button class="btn btn-primary" id="btnOkRules">Anladım</button>
+  </div>
+</div>
+
+<!-- Oyun Sonu Modalı -->
+<div class="modal-backdrop" id="modalGameOver">
+  <div class="modal" role="dialog" aria-modal="true" style="max-width: 390px;">
+    <div class="gameover-banner">
+      <div class="gameover-trophy" id="goTrophy">🏆</div>
+      <div class="gameover-result" id="goResult">Beyaz Kazandı!</div>
+      <div class="gameover-reason" id="goReason">Rakibin tüm taşları alındı.</div>
+    </div>
+    <div class="controls-grid" style="grid-template-columns: 1fr 1fr;">
+      <button class="btn" id="btnGoClose">Tahtayı İncele</button>
+      <button class="btn btn-primary" id="btnGoRematch">Tekrar Oyna</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================================
+   * 1. SABİTLER VE YARDIMCI FONKSİYONLAR
+   * ========================================================================= */
+  const FILES = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+  const WHITE = 'w';
+  const BLACK = 'b';
+  const W_KING = 'W';
+  const B_KING = 'B';
+
+  const isWhite = (p) => p === WHITE || p === W_KING;
+  const isBlack = (p) => p === BLACK || p === B_KING;
+  const isKing = (p) => p === W_KING || p === B_KING;
+  const pieceColor = (p) => (!p ? null : isWhite(p) ? WHITE : BLACK);
+  const opponent = (c) => (c === WHITE ? BLACK : WHITE);
+  const inBounds = (r, c) => r >= 0 && r < 8 && c >= 0 && c < 8;
+  const coordToAlg = (r, c) => `${FILES[c]}${8 - r}`;
+
+  const cloneBoard = (board) => board.map((row) => row.slice());
+
+  /* =========================================================================
+   * 2. PROSEDÜREL SES MOTORU (Web Audio API — harici dosya yok)
+   * ========================================================================= */
+  class AudioEngine {
+    constructor() {
+      this.ctx = null;
+      this.muted = false;
+      try {
+        const saved = localStorage.getItem('dama_muted');
+        if (saved === '1') this.muted = true;
+      } catch (e) {}
+    }
+
+    unlock() {
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) {
+          this.ctx = new AudioCtx();
+        }
+      }
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume().catch(() => {});
+      }
+    }
+
+    toggleMute() {
+      this.muted = !this.muted;
+      try {
+        localStorage.setItem('dama_muted', this.muted ? '1' : '0');
+      } catch (e) {}
+      return this.muted;
+    }
+
+    _noiseBurst(duration, freq, q, gainVal) {
+      const ctx = this.ctx;
+      const sampleRate = ctx.sampleRate;
+      const len = Math.floor(sampleRate * duration);
+      const buf = ctx.createBuffer(1, len, sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.25));
+      }
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = freq;
+      filter.Q.value = q;
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(gainVal, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+
+      src.connect(filter);
+      filter.connect(gain);
+      gain.connect(ctx.destination);
+      src.start();
+    }
+
+    playMove() {
+      if (this.muted) return;
+      this.unlock();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      // Ahşap "tık" sesi
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(340, now);
+      osc.frequency.exponentialRampToValueAtTime(115, now + 0.065);
+      gain.gain.setValueAtTime(0.28, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.075);
+
+      this._noiseBurst(0.045, 1650, 2.5, 0.14);
+    }
+
+    playCapture() {
+      if (this.muted) return;
+      this.unlock();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      // Daha tok ahşap vuruş sesi
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(210, now);
+      osc.frequency.exponentialRampToValueAtTime(62, now + 0.13);
+      gain.gain.setValueAtTime(0.42, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.15);
+
+      this._noiseBurst(0.07, 920, 1.8, 0.24);
+      setTimeout(() => {
+        if (this.ctx && !this.muted) this._noiseBurst(0.035, 2100, 3.0, 0.1);
+      }, 38);
+    }
+
+    playPromote() {
+      if (this.muted) return;
+      this.unlock();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((freq, idx) => {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        const t = now + idx * 0.075;
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.16, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.36);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.38);
+      });
+    }
+
+    playInvalid() {
+      if (this.muted) return;
+      this.unlock();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      [0, 0.085].forEach((offset) => {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sawtooth';
+        const t = now + offset;
+        osc.frequency.setValueAtTime(165, t);
+        osc.frequency.linearRampToValueAtTime(125, t + 0.065);
+        gain.gain.setValueAtTime(0.07, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.075);
+      });
+    }
+
+    playGameOver(win = true) {
+      if (this.muted) return;
+      this.unlock();
+      if (!this.ctx) return;
+      const now = this.ctx.currentTime;
+      const notes = win ? [392, 523.25, 659.25, 783.99] : [330, 311, 293.66, 261.63];
+      notes.forEach((f, i) => {
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        const t = now + i * 0.11;
+        osc.frequency.setValueAtTime(f, t);
+        gain.gain.setValueAtTime(0.18, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.55);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.58);
+      });
+    }
+  }
+
+  /* =========================================================================
+   * 3. HAMLE ÜRETİCİ (Türk Daması ve Klasik/İngiliz Daması Motoru)
+   * ========================================================================= */
+  class MoveGenerator {
+    static createInitialBoard(ruleSet) {
+      const board = Array.from({ length: 8 }, () => Array(8).fill(null));
+      if (ruleSet === 'turkish') {
+        // Siyah: 2. ve 3. sıra (üstte: row 1 ve 2). Arka sıra (row 0) boş.
+        for (let r = 1; r <= 2; r++) {
+          for (let c = 0; c < 8; c++) board[r][c] = BLACK;
+        }
+        // Beyaz: 6. ve 7. sıra (altta: row 5 ve 6). Arka sıra (row 7) boş.
+        for (let r = 5; r <= 6; r++) {
+          for (let c = 0; c < 8; c++) board[r][c] = WHITE;
+        }
+      } else {
+        // Klasik/İngiliz Daması: 12'şer taş koyu karelere
+        for (let r = 0; r < 3; r++) {
+          for (let c = 0; c < 8; c++) {
+            if ((r + c) % 2 === 1) board[r][c] = BLACK;
+          }
+        }
+        for (let r = 5; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            if ((r + c) % 2 === 1) board[r][c] = WHITE;
+          }
+        }
+      }
+      return board;
+    }
+
+    /**
+     * Bir oyuncu için tüm yasal tam tur (turn) dizilerini döndürür.
+     * Her turn objesi:
+     * {
+     *   from: { r, c },
+     *   steps: [{ r, c, cap: { r, c } | null }],
+     *   captures: [{ r, c }, ...],
+     *   promote: boolean
+     * }
+     */
+    static getLegalTurns(board, color, ruleSet) {
+      if (ruleSet === 'turkish') {
+        return MoveGenerator.getTurkishTurns(board, color);
+      }
+      return MoveGenerator.getClassicTurns(board, color);
+    }
+
+    /* ----- TÜRK DAMASI ----- */
+    static getTurkishTurns(board, color) {
+      let captureTurns = [];
+      let maxCaps = 0;
+
+      // Önce tüm yeme dizilerini bul ve en çok taş yeme (maximum capture) filtresi uygula
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const p = board[r][c];
+          if (!p || pieceColor(p) !== color) continue;
+          const seqs = MoveGenerator._turkishCapturesFrom(board, r, c, p, color, null);
+          for (const s of seqs) {
+            if (s.captures.length > maxCaps) {
+              maxCaps = s.captures.length;
+              captureTurns = [s];
+            } else if (s.captures.length === maxCaps) {
+              captureTurns.push(s);
+            }
+          }
+        }
+      }
+
+      if (maxCaps > 0) {
+        return captureTurns;
+      }
+
+      // Yeme yoksa normal hamleleri üret
+      const quietTurns = [];
+      const forwardDir = color === WHITE ? -1 : 1;
+
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const p = board[r][c];
+          if (!p || pieceColor(p) !== color) continue;
+
+          if (isKing(p)) {
+            // Dama: 4 dik yönde sınırsız boş kare
+            const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+            for (const [dr, dc] of dirs) {
+              let nr = r + dr;
+              let nc = c + dc;
+              while (inBounds(nr, nc) && board[nr][nc] === null) {
+                quietTurns.push({
+                  from: { r, c },
+                  steps: [{ r: nr, c: nc, cap: null }],
+                  captures: [],
+                  promote: false
+                });
+                nr += dr;
+                nc += dc;
+              }
+            }
+          } else {
+            // Normal Taş: ileri, sol, sağ (1 kare)
+            const dirs = [[forwardDir, 0], [0, -1], [0, 1]];
+            for (const [dr, dc] of dirs) {
+              const nr = r + dr;
+              const nc = c + dc;
+              if (inBounds(nr, nc) && board[nr][nc] === null) {
+                const promote = (color === WHITE && nr === 0) || (color === BLACK && nr === 7);
+                quietTurns.push({
+                  from: { r, c },
+                  steps: [{ r: nr, c: nc, cap: null }],
+                  captures: [],
+                  promote
+                });
+              }
+            }
+          }
+        }
+      }
+
+      return quietTurns;
+    }
+
+    static _turkishCapturesFrom(board, startR, startC, piece, color, prevDir) {
+      const results = [];
+      const opp = opponent(color);
+      const forwardDir = color === WHITE ? -1 : 1;
+      const king = isKing(piece);
+
+      const dfs = (curR, curC, lastDir, steps, captures) => {
+        let foundNext = false;
+
+        if (king) {
+          const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+          for (const [dr, dc] of dirs) {
+            // 180° geriye dönüş yasağı
+            if (lastDir && dr === -lastDir[0] && dc === -lastDir[1]) continue;
+
+            let sr = curR + dr;
+            let sc = curC + dc;
+            while (inBounds(sr, sc) && board[sr][sc] === null) {
+              sr += dr;
+              sc += dc;
+            }
+            if (!inBounds(sr, sc)) continue;
+            const target = board[sr][sc];
+            if (!target || pieceColor(target) !== opp) continue;
+
+            // Hedef taşın arkasındaki tüm boş kareler
+            let lr = sr + dr;
+            let lc = sc + dc;
+            while (inBounds(lr, lc) && board[lr][lc] === null) {
+              foundNext = true;
+              const saved = board[sr][sc];
+              board[sr][sc] = null; // Anında tahtadan kaldır
+              steps.push({ r: lr, c: lc, cap: { r: sr, c: sc } });
+              captures.push({ r: sr, c: sc });
+
+              dfs(lr, lc, [dr, dc], steps, captures);
+
+              captures.pop();
+              steps.pop();
+              board[sr][sc] = saved;
+
+              lr += dr;
+              lc += dc;
+            }
+          }
+        } else {
+          const dirs = [[forwardDir, 0], [0, -1], [0, 1]];
+          for (const [dr, dc] of dirs) {
+            // 180° geriye dönüş yasağı
+            if (lastDir && dr === -lastDir[0] && dc === -lastDir[1]) continue;
+
+            const mr = curR + dr;
+            const mc = curC + dc;
+            const lr = curR + dr * 2;
+            const lc = curC + dc * 2;
+            if (!inBounds(lr, lc)) continue;
+            const target = board[mr][mc];
+            if (!target || pieceColor(target) !== opp || board[lr][lc] !== null) continue;
+
+            foundNext = true;
+            const saved = board[mr][mc];
+            board[mr][mc] = null;
+            steps.push({ r: lr, c: lc, cap: { r: mr, c: mc } });
+            captures.push({ r: mr, c: mc });
+
+            dfs(lr, lc, [dr, dc], steps, captures);
+
+            captures.pop();
+            steps.pop();
+            board[mr][mc] = saved;
+          }
+        }
+
+        if (!foundNext && captures.length > 0) {
+          const lastStep = steps[steps.length - 1];
+          const promote = !king && ((color === WHITE && lastStep.r === 0) || (color === BLACK && lastStep.r === 7));
+          results.push({
+            from: { r: startR, c: startC },
+            steps: steps.map((st) => ({ r: st.r, c: st.c, cap: st.cap ? { ...st.cap } : null })),
+            captures: captures.map((cp) => ({ ...cp })),
+            promote
+          });
+        }
+      };
+
+      const savedOrigin = board[startR][startC];
+      board[startR][startC] = null;
+      dfs(startR, startC, prevDir, [], []);
+      board[startR][startC] = savedOrigin;
+
+      return results;
+    }
+
+    /* ----- KLASİK / İNGİLİZ DAMASI ----- */
+    static getClassicTurns(board, color) {
+      const captureTurns = [];
+      const opp = opponent(color);
+      const forwardDir = color === WHITE ? -1 : 1;
+
+      const dfsCapture = (curR, curC, startR, startC, piece, steps, captures, results) => {
+        const king = isKing(piece);
+        const dirs = king
+          ? [[-1, -1], [-1, 1], [1, -1], [1, 1]]
+          : [[forwardDir, -1], [forwardDir, 1]];
+
+        let foundNext = false;
+        for (const [dr, dc] of dirs) {
+          const mr = curR + dr;
+          const mc = curC + dc;
+          const lr = curR + dr * 2;
+          const lc = curC + dc * 2;
+          if (!inBounds(lr, lc)) continue;
+          const target = board[mr][mc];
+          if (!target || pieceColor(target) !== opp || board[lr][lc] !== null) continue;
+
+          foundNext = true;
+          const saved = board[mr][mc];
+          board[mr][mc] = null;
+          steps.push({ r: lr, c: lc, cap: { r: mr, c: mc } });
+          captures.push({ r: mr, c: mc });
+
+          // Klasik damada son sıraya ulaşan taş hemen Şah olur ve tur sonlanır
+          const hitsBackRank = !king && ((color === WHITE && lr === 0) || (color === BLACK && lr === 7));
+          if (hitsBackRank) {
+            results.push({
+              from: { r: startR, c: startC },
+              steps: steps.map((st) => ({ r: st.r, c: st.c, cap: { ...st.cap } })),
+              captures: captures.map((cp) => ({ ...cp })),
+              promote: true
+            });
+          } else {
+            dfsCapture(lr, lc, startR, startC, piece, steps, captures, results);
+          }
+
+          captures.pop();
+          steps.pop();
+          board[mr][mc] = saved;
+        }
+
+        if (!foundNext && captures.length > 0) {
+          results.push({
+            from: { r: startR, c: startC },
+            steps: steps.map((st) => ({ r: st.r, c: st.c, cap: { ...st.cap } })),
+            captures: captures.map((cp) => ({ ...cp })),
+            promote: false
+          });
+        }
+      };
+
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const p = board[r][c];
+          if (!p || pieceColor(p) !== color) continue;
+          const savedOrigin = board[r][c];
+          board[r][c] = null;
+          dfsCapture(r, c, r, c, p, [], [], captureTurns);
+          board[r][c] = savedOrigin;
+        }
+      }
+
+      if (captureTurns.length > 0) {
+        return captureTurns;
+      }
+
+      const quietTurns = [];
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const p = board[r][c];
+          if (!p || pieceColor(p) !== color) continue;
+          const king = isKing(p);
+          const dirs = king
+            ? [[-1, -1], [-1, 1], [1, -1], [1, 1]]
+            : [[forwardDir, -1], [forwardDir, 1]];
+          for (const [dr, dc] of dirs) {
+            const nr = r + dr;
+            const nc = c + dc;
+            if (inBounds(nr, nc) && board[nr][nc] === null) {
+              const promote = !king && ((color === WHITE && nr === 0) || (color === BLACK && nr === 7));
+              quietTurns.push({
+                from: { r, c },
+                steps: [{ r: nr, c: nc, cap: null }],
+                captures: [],
+                promote
+              });
+            }
+          }
+        }
+      }
+      return quietTurns;
+    }
+
+    static applyTurn(board, turn) {
+      const next = cloneBoard(board);
+      const p = next[turn.from.r][turn.from.c];
+      next[turn.from.r][turn.from.c] = null;
+      for (const cap of turn.captures) {
+        next[cap.r][cap.c] = null;
+      }
+      const end = turn.steps[turn.steps.length - 1];
+      let finalPiece = p;
+      if (turn.promote) {
+        finalPiece = isWhite(p) ? W_KING : B_KING;
+      }
+      next[end.r][end.c] = finalPiece;
+      return next;
+    }
+
+    static formatNotation(turn) {
+      const sep = turn.captures.length > 0 ? 'x' : '-';
+      let str = coordToAlg(turn.from.r, turn.from.c);
+      for (const st of turn.steps) {
+        str += sep + coordToAlg(st.r, st.c);
+      }
+      if (turn.promote) str += '★';
+      return str;
+    }
+  }
+
+  /* =========================================================================
+   * 4. OYUN DURUMU SINIFI (BoardState)
+   * ========================================================================= */
+  class BoardState {
+    constructor(config = {}) {
+      this.ruleSet = config.ruleSet || 'turkish';
+      this.mode = config.mode || 'ai';
+      this.humanColor = config.humanColor || WHITE;
+      this.difficulty = config.difficulty || 'medium';
+      this.timeControl = config.timeControl || 'none';
+      this.reset();
+    }
+
+    reset() {
+      this.board = MoveGenerator.createInitialBoard(this.ruleSet);
+      this.turn = WHITE;
+      this.capturedByWhite = []; // Siyah taşlar
+      this.capturedByBlack = []; // Beyaz taşlar
+      this.history = []; // Tam undo yığını
+      this.notation = []; // Notasyon kayıtları
+      this.halfMoveClock = 0; // Taş yenmeyen ardışık hamle sayısı
+      this.gameOver = null; // { winner: 'w'|'b'|'draw', reason: string }
+      this.legalTurns = MoveGenerator.getLegalTurns(this.board, this.turn, this.ruleSet);
+
+      // Zamanlayıcı (ms)
+      const [mins, inc] = this._parseTimeControl(this.timeControl);
+      this.timeInitialMs = mins * 60 * 1000;
+      this.incrementMs = inc * 1000;
+      this.clocks = {
+        [WHITE]: this.timeInitialMs,
+        [BLACK]: this.timeInitialMs
+      };
+      this.lastTick = performance.now();
+    }
+
+    _parseTimeControl(tc) {
+      if (!tc || tc === 'none') return [0, 0];
+      const parts = tc.split('+').map(Number);
+      return [parts[0] || 0, parts[1] || 0];
+    }
+
+    countPieces(color) {
+      let men = 0;
+      let kings = 0;
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const p = this.board[r][c];
+          if (!p || pieceColor(p) !== color) continue;
+          if (isKing(p)) kings++;
+          else men++;
+        }
+      }
+      return { men, kings, total: men + kings };
+    }
+
+    materialScore(color) {
+      const counts = this.countPieces(color);
+      const kingVal = this.ruleSet === 'turkish' ? 3 : 2;
+      return counts.men + counts.kings * kingVal;
+    }
+
+    commitTurn(turn) {
+      // Undo anlık görüntüsü kaydet
+      this.history.push({
+        board: cloneBoard(this.board),
+        turn: this.turn,
+        capturedByWhite: this.capturedByWhite.slice(),
+        capturedByBlack: this.capturedByBlack.slice(),
+        halfMoveClock: this.halfMoveClock,
+        clocks: { ...this.clocks },
+        notationLength: this.notation.length
+      });
+
+      const movingColor = this.turn;
+      const capturedList = [];
+      for (const cap of turn.captures) {
+        const capPiece = this.board[cap.r][cap.c];
+        if (capPiece) capturedList.push(capPiece);
+      }
+
+      this.board = MoveGenerator.applyTurn(this.board, turn);
+      if (movingColor === WHITE) {
+        this.capturedByWhite.push(...capturedList);
+      } else {
+        this.capturedByBlack.push(...capturedList);
+      }
+
+      this.notation.push({
+        color: movingColor,
+        text: MoveGenerator.formatNotation(turn),
+        isCapture: turn.captures.length > 0,
+        isPromote: turn.promote
+      });
+
+      if (turn.captures.length > 0 || turn.promote) {
+        this.halfMoveClock = 0;
+      } else {
+        this.halfMoveClock++;
+      }
+
+      // Süre eklemesi (increment)
+      if (this.timeControl !== 'none' && this.incrementMs > 0) {
+        this.clocks[movingColor] += this.incrementMs;
+      }
+
+      // Sırayı değiştir
+      this.turn = opponent(movingColor);
+      this.legalTurns = MoveGenerator.getLegalTurns(this.board, this.turn, this.ruleSet);
+      this.lastTick = performance.now();
+
+      this._checkGameOver();
+    }
+
+    _checkGameOver() {
+      const wCounts = this.countPieces(WHITE);
+      const bCounts = this.countPieces(BLACK);
+
+      if (wCounts.total === 0) {
+        this.gameOver = { winner: BLACK, reason: 'Beyaz\'ın tüm taşları alındı.' };
+        return;
+      }
+      if (bCounts.total === 0) {
+        this.gameOver = { winner: WHITE, reason: 'Siyah\'ın tüm taşları alındı.' };
+        return;
+      }
+
+      if (this.legalTurns.length === 0) {
+        const winner = opponent(this.turn);
+        const loserName = this.turn === WHITE ? 'Beyaz\'ın' : 'Siyah\'ın';
+        this.gameOver = { winner, reason: `${loserName} yapacak yasal hamlesi kalmadı.` };
+        return;
+      }
+
+      // Türk Daması klasik 1'e 1 beraberlik kuralı
+      if (this.ruleSet === 'turkish' && wCounts.total === 1 && bCounts.total === 1) {
+        this.gameOver = { winner: 'draw', reason: 'Klasik 1\'e 1 beraberlik (tek taş kaldı).' };
+        return;
+      }
+
+      // 80 yarı-hamle (40 tam hamle) taş yenmeme beraberliği
+      if (this.halfMoveClock >= 80) {
+        this.gameOver = { winner: 'draw', reason: '40 hamle boyunca taş yenmediği için beraberlik.' };
+      }
+    }
+
+    undo(steps = 1) {
+      let restored = 0;
+      for (let i = 0; i < steps; i++) {
+        if (this.history.length === 0) break;
+        const snap = this.history.pop();
+        this.board = snap.board;
+        this.turn = snap.turn;
+        this.capturedByWhite = snap.capturedByWhite;
+        this.capturedByBlack = snap.capturedByBlack;
+        this.halfMoveClock = snap.halfMoveClock;
+        this.clocks = snap.clocks;
+        this.notation.length = snap.notationLength;
+        this.gameOver = null;
+        this.legalTurns = MoveGenerator.getLegalTurns(this.board, this.turn, this.ruleSet);
+        this.lastTick = performance.now();
+        restored++;
+      }
+      return restored;
+    }
+
+    hasForcedCapture() {
+      return this.legalTurns.length > 0 && this.legalTurns[0].captures.length > 0;
+    }
+  }
+
+  /* =========================================================================
+   * 5. YAPAY ZEKA (Web Worker İçinde Minimax + Alpha-Beta + Transposition Table)
+   * ========================================================================= */
+  function createAIWorkerScript() {
+    return `
+      const WHITE = 'w', BLACK = 'b', W_KING = 'W', B_KING = 'B';
+      const isWhite = (p) => p === WHITE || p === W_KING;
+      const isKing = (p) => p === W_KING || p === B_KING;
+      const pieceColor = (p) => (!p ? null : isWhite(p) ? WHITE : BLACK);
+      const opponent = (c) => (c === WHITE ? BLACK : WHITE);
+      const inBounds = (r, c) => r >= 0 && r < 8 && c >= 0 && c < 8;
+      const cloneBoard = (b) => b.map((row) => row.slice());
+
+      // Zobrist anahtarları (Transposition Table için)
+      const PIECE_IDX = { w: 0, W: 1, b: 2, B: 3 };
+      const ZOBRIST = Array.from({ length: 64 }, () =>
+        Array.from({ length: 4 }, () => (Math.floor(Math.random() * 0x100000000) >>> 0))
+      );
+      const ZOBRIST_SIDE = Math.floor(Math.random() * 0x100000000) >>> 0;
+
+      function computeHash(board, side) {
+        let h = side === WHITE ? ZOBRIST_SIDE : 0;
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            const p = board[r][c];
+            if (p) h = (h ^ ZOBRIST[r * 8 + c][PIECE_IDX[p]]) >>> 0;
+          }
+        }
+        return h;
+      }
+
+      function getTurkishTurns(board, color) {
+        let captureTurns = [];
+        let maxCaps = 0;
+        const opp = opponent(color);
+        const forwardDir = color === WHITE ? -1 : 1;
+
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            const p = board[r][c];
+            if (!p || pieceColor(p) !== color) continue;
+            const king = isKing(p);
+            const savedOrigin = board[r][c];
+            board[r][c] = null;
+
+            const dfs = (curR, curC, lastDir, steps, captures) => {
+              let foundNext = false;
+              if (king) {
+                const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+                for (let d = 0; d < 4; d++) {
+                  const dr = dirs[d][0], dc = dirs[d][1];
+                  if (lastDir && dr === -lastDir[0] && dc === -lastDir[1]) continue;
+                  let sr = curR + dr, sc = curC + dc;
+                  while (inBounds(sr, sc) && board[sr][sc] === null) {
+                    sr += dr; sc += dc;
+                  }
+                  if (!inBounds(sr, sc)) continue;
+                  const target = board[sr][sc];
+                  if (!target || pieceColor(target) !== opp) continue;
+                  let lr = sr + dr, lc = sc + dc;
+                  while (inBounds(lr, lc) && board[lr][lc] === null) {
+                    foundNext = true;
+                    const saved = board[sr][sc];
+                    board[sr][sc] = null;
+                    steps.push({ r: lr, c: lc, cap: { r: sr, c: sc } });
+                    captures.push({ r: sr, c: sc });
+                    dfs(lr, lc, [dr, dc], steps, captures);
+                    captures.pop();
+                    steps.pop();
+                    board[sr][sc] = saved;
+                    lr += dr; lc += dc;
+                  }
+                }
+              } else {
+                const dirs = [[forwardDir, 0], [0, -1], [0, 1]];
+                for (let d = 0; d < 3; d++) {
+                  const dr = dirs[d][0], dc = dirs[d][1];
+                  if (lastDir && dr === -lastDir[0] && dc === -lastDir[1]) continue;
+                  const mr = curR + dr, mc = curC + dc;
+                  const lr = curR + dr * 2, lc = curC + dc * 2;
+                  if (!inBounds(lr, lc)) continue;
+                  const target = board[mr][mc];
+                  if (!target || pieceColor(target) !== opp || board[lr][lc] !== null) continue;
+                  foundNext = true;
+                  const saved = board[mr][mc];
+                  board[mr][mc] = null;
+                  steps.push({ r: lr, c: lc, cap: { r: mr, c: mc } });
+                  captures.push({ r: mr, c: mc });
+                  dfs(lr, lc, [dr, dc], steps, captures);
+                  captures.pop();
+                  steps.pop();
+                  board[mr][mc] = saved;
+                }
+              }
+              if (!foundNext && captures.length > 0) {
+                if (captures.length >= maxCaps) {
+                  const lastStep = steps[steps.length - 1];
+                  const promote = !king && ((color === WHITE && lastStep.r === 0) || (color === BLACK && lastStep.r === 7));
+                  const turnObj = {
+                    from: { r, c },
+                    steps: steps.map((st) => ({ r: st.r, c: st.c, cap: { ...st.cap } })),
+                    captures: captures.map((cp) => ({ ...cp })),
+                    promote
+                  };
+                  if (captures.length > maxCaps) {
+                    maxCaps = captures.length;
+                    captureTurns = [turnObj];
+                  } else {
+                    captureTurns.push(turnObj);
+                  }
+                }
+              }
+            };
+
+            dfs(r, c, null, [], []);
+            board[r][c] = savedOrigin;
+          }
+        }
+
+        if (maxCaps > 0) return captureTurns;
+
+        const quietTurns = [];
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            const p = board[r][c];
+            if (!p || pieceColor(p) !== color) continue;
+            if (isKing(p)) {
+              const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+              for (let d = 0; d < 4; d++) {
+                let nr = r + dirs[d][0], nc = c + dirs[d][1];
+                while (inBounds(nr, nc) && board[nr][nc] === null) {
+                  quietTurns.push({ from: { r, c }, steps: [{ r: nr, c: nc, cap: null }], captures: [], promote: false });
+                  nr += dirs[d][0]; nc += dirs[d][1];
+                }
+              }
+            } else {
+              const dirs = [[forwardDir, 0], [0, -1], [0, 1]];
+              for (let d = 0; d < 3; d++) {
+                const nr = r + dirs[d][0], nc = c + dirs[d][1];
+                if (inBounds(nr, nc) && board[nr][nc] === null) {
+                  const promote = (color === WHITE && nr === 0) || (color === BLACK && nr === 7);
+                  quietTurns.push({ from: { r, c }, steps: [{ r: nr, c: nc, cap: null }], captures: [], promote });
+                }
+              }
+            }
+          }
+        }
+        return quietTurns;
+      }
+
+      function getClassicTurns(board, color) {
+        const captureTurns = [];
+        const opp = opponent(color);
+        const forwardDir = color === WHITE ? -1 : 1;
+
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            const p = board[r][c];
+            if (!p || pieceColor(p) !== color) continue;
+            const king = isKing(p);
+            const savedOrigin = board[r][c];
+            board[r][c] = null;
+
+            const dfs = (curR, curC, steps, captures) => {
+              const dirs = king ? [[-1, -1], [-1, 1], [1, -1], [1, 1]] : [[forwardDir, -1], [forwardDir, 1]];
+              let foundNext = false;
+              for (let d = 0; d < dirs.length; d++) {
+                const dr = dirs[d][0], dc = dirs[d][1];
+                const mr = curR + dr, mc = curC + dc;
+                const lr = curR + dr * 2, lc = curC + dc * 2;
+                if (!inBounds(lr, lc)) continue;
+                const target = board[mr][mc];
+                if (!target || pieceColor(target) !== opp || board[lr][lc] !== null) continue;
+                foundNext = true;
+                const saved = board[mr][mc];
+                board[mr][mc] = null;
+                steps.push({ r: lr, c: lc, cap: { r: mr, c: mc } });
+                captures.push({ r: mr, c: mc });
+                const hitsBack = !king && ((color === WHITE && lr === 0) || (color === BLACK && lr === 7));
+                if (hitsBack) {
+                  captureTurns.push({
+                    from: { r, c },
+                    steps: steps.map((st) => ({ r: st.r, c: st.c, cap: { ...st.cap } })),
+                    captures: captures.map((cp) => ({ ...cp })),
+                    promote: true
+                  });
+                } else {
+                  dfs(lr, lc, steps, captures);
+                }
+                captures.pop();
+                steps.pop();
+                board[mr][mc] = saved;
+              }
+              if (!foundNext && captures.length > 0) {
+                captureTurns.push({
+                  from: { r, c },
+                  steps: steps.map((st) => ({ r: st.r, c: st.c, cap: { ...st.cap } })),
+                  captures: captures.map((cp) => ({ ...cp })),
+                  promote: false
+                });
+              }
+            };
+
+            dfs(r, c, [], []);
+            board[r][c] = savedOrigin;
+          }
+        }
+        if (captureTurns.length > 0) return captureTurns;
+
+        const quietTurns = [];
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            const p = board[r][c];
+            if (!p || pieceColor(p) !== color) continue;
+            const king = isKing(p);
+            const dirs = king ? [[-1, -1], [-1, 1], [1, -1], [1, 1]] : [[forwardDir, -1], [forwardDir, 1]];
+            for (let d = 0; d < dirs.length; d++) {
+              const nr = r + dirs[d][0], nc = c + dirs[d][1];
+              if (inBounds(nr, nc) && board[nr][nc] === null) {
+                const promote = !king && ((color === WHITE && nr === 0) || (color === BLACK && nr === 7));
+                quietTurns.push({ from: { r, c }, steps: [{ r: nr, c: nc, cap: null }], captures: [], promote });
+              }
+            }
+          }
+        }
+        return quietTurns;
+      }
+
+      function getLegalTurns(board, color, ruleSet) {
+        return ruleSet === 'turkish' ? getTurkishTurns(board, color) : getClassicTurns(board, color);
+      }
+
+      function applyTurn(board, turn) {
+        const next = cloneBoard(board);
+        const p = next[turn.from.r][turn.from.c];
+        next[turn.from.r][turn.from.c] = null;
+        for (let i = 0; i < turn.captures.length; i++) {
+          next[turn.captures[i].r][turn.captures[i].c] = null;
+        }
+        const end = turn.steps[turn.steps.length - 1];
+        next[end.r][end.c] = turn.promote ? (isWhite(p) ? W_KING : B_KING) : p;
+        return next;
+      }
+
+      function evaluate(board, ruleSet, myColor, myMobility) {
+        const kingVal = ruleSet === 'turkish' ? 490 : 185;
+        let score = 0;
+        let wCount = 0, bCount = 0;
+
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 8; c++) {
+            const p = board[r][c];
+            if (!p) continue;
+            const white = isWhite(p);
+            const king = isKing(p);
+            if (white) wCount++; else bCount++;
+
+            let val = king ? kingVal : 100;
+
+            if (!king) {
+              // İlerleme bonusu (Dama'ya yaklaşma)
+              const adv = white ? (7 - r) : r;
+              val += ruleSet === 'turkish' ? adv * adv * 2.2 : adv * 5;
+              // Merkez kontrolü
+              const centerDist = Math.abs(c - 3.5);
+              val += (3.5 - centerDist) * 3.5;
+
+              // Türk damasında yan yana destek bonusu
+              if (ruleSet === 'turkish') {
+                if (c > 0 && board[r][c - 1] && pieceColor(board[r][c - 1]) === pieceColor(p)) val += 6;
+                if (c < 7 && board[r][c + 1] && pieceColor(board[r][c + 1]) === pieceColor(p)) val += 6;
+              }
+            } else {
+              // Damayı merkezde tutmak avantaj
+              const centerDist = Math.abs(r - 3.5) + Math.abs(c - 3.5);
+              val += (7 - centerDist) * 2.5;
+            }
+
+            score += white ? val : -val;
+          }
+        }
+
+        if (ruleSet === 'turkish' && wCount === 1 && bCount === 1) {
+          return 0;
+        }
+        if (wCount === 0) return myColor === WHITE ? -90000 : 90000;
+        if (bCount === 0) return myColor === BLACK ? -90000 : 90000;
+
+        const signedScore = myColor === WHITE ? score : -score;
+        return signedScore + (myMobility || 0) * 1.5;
+      }
+
+      const TT = new Map();
+      const TT_EXACT = 0, TT_LOWER = 1, TT_UPPER = 2;
+
+      function scoreMoveOrder(turn) {
+        return turn.captures.length * 100 + (turn.promote ? 60 : 0);
+      }
+
+      self.onmessage = function (e) {
+        const { id, board, color, ruleSet, difficulty } = e.data;
+        const turns = getLegalTurns(board, color, ruleSet);
+
+        if (turns.length === 0) {
+          self.postMessage({ id, move: null, depth: 0, nodes: 0 });
+          return;
+        }
+        if (turns.length === 1) {
+          self.postMessage({ id, move: turns[0], depth: 1, nodes: 1 });
+          return;
+        }
+
+        // Kolay: Rastgele geçerli hamle (yeme zaten zorunlu olduğu için doğal görünür)
+        if (difficulty === 'easy') {
+          const idx = Math.floor(Math.random() * turns.length);
+          self.postMessage({ id, move: turns[idx], depth: 1, nodes: turns.length });
+          return;
+        }
+
+        const maxDepth = difficulty === 'master' ? 7 : 3;
+        const timeLimitMs = difficulty === 'master' ? 1900 : 750;
+        const deadline = performance.now() + timeLimitMs;
+
+        TT.clear();
+        let nodes = 0;
+        let aborted = false;
+
+        function negamax(b, side, depth, alpha, beta, ply) {
+          if (nodes % 1024 === 0 && performance.now() > deadline) {
+            aborted = true;
+            return 0;
+          }
+          nodes++;
+
+          const legal = getLegalTurns(b, side, ruleSet);
+          if (legal.length === 0) {
+            return -100000 + ply;
+          }
+
+          if (ruleSet === 'turkish') {
+            let cnt = 0;
+            for (let r = 0; r < 8 && cnt < 3; r++) {
+              for (let c = 0; c < 8 && cnt < 3; c++) {
+                if (b[r][c]) cnt++;
+              }
+            }
+            if (cnt <= 2) return 0; // 1'e 1 beraberlik
+          }
+
+          if (depth <= 0) {
+            return evaluate(b, ruleSet, side, legal.length);
+          }
+
+          const hash = computeHash(b, side);
+          const ttEntry = TT.get(hash);
+          if (ttEntry && ttEntry.depth >= depth) {
+            if (ttEntry.flag === TT_EXACT) return ttEntry.score;
+            if (ttEntry.flag === TT_LOWER && ttEntry.score > alpha) alpha = ttEntry.score;
+            else if (ttEntry.flag === TT_UPPER && ttEntry.score < beta) beta = ttEntry.score;
+            if (alpha >= beta) return ttEntry.score;
+          }
+
+          const origAlpha = alpha;
+          legal.sort((a, c) => scoreMoveOrder(c) - scoreMoveOrder(a));
+
+          let bestScore = -Infinity;
+          for (let i = 0; i < legal.length; i++) {
+            const nextB = applyTurn(b, legal[i]);
+            const val = -negamax(nextB, opponent(side), depth - 1, -beta, -alpha, ply + 1);
+            if (aborted) return 0;
+            if (val > bestScore) bestScore = val;
+            if (val > alpha) alpha = val;
+            if (alpha >= beta) break;
+          }
+
+          if (TT.size > 120000) TT.clear();
+          let flag = TT_EXACT;
+          if (bestScore <= origAlpha) flag = TT_UPPER;
+          else if (bestScore >= beta) flag = TT_LOWER;
+          TT.set(hash, { depth, score: bestScore, flag });
+
+          return bestScore;
+        }
+
+        let bestMove = turns[0];
+        let bestDepthReached = 0;
+
+        for (let d = 1; d <= maxDepth; d++) {
+          let currentBestMove = bestMove;
+          let currentBestScore = -Infinity;
+          const ordered = turns.slice().sort((a, c) => {
+            if (a === bestMove) return -1;
+            if (c === bestMove) return 1;
+            return scoreMoveOrder(c) - scoreMoveOrder(a);
+          });
+
+          for (let i = 0; i < ordered.length; i++) {
+            const nextB = applyTurn(board, ordered[i]);
+            const jitter = difficulty === 'medium' ? (Math.random() - 0.5) * 6 : 0;
+            const sc = -negamax(nextB, opponent(color), d - 1, -Infinity, Infinity, 1) + jitter;
+            if (aborted) break;
+            if (sc > currentBestScore) {
+              currentBestScore = sc;
+              currentBestMove = ordered[i];
+            }
+          }
+
+          if (!aborted) {
+            bestMove = currentBestMove;
+            bestDepthReached = d;
+            if (currentBestScore > 90000) break; // Zorunlu mat/galibiyet bulundu
+          } else {
+            break;
+          }
+        }
+
+        self.postMessage({ id, move: bestMove, depth: bestDepthReached, nodes });
+      };
+    `;
+  }
+
+  class AIController {
+    constructor() {
+      this.worker = null;
+      this.reqId = 0;
+      this.pending = new Map();
+      this._initWorker();
+    }
+
+    _initWorker() {
+      try {
+        const blob = new Blob([createAIWorkerScript()], { type: 'application/javascript' });
+        const url = URL.createObjectURL(blob);
+        this.worker = new Worker(url);
+        this.worker.onmessage = (e) => {
+          const { id, move, depth, nodes } = e.data;
+          const cb = this.pending.get(id);
+          if (cb) {
+            this.pending.delete(id);
+            cb({ move, depth, nodes });
+          }
+        };
+        this.worker.onerror = () => {
+          this.worker = null;
+        };
+      } catch (err) {
+        this.worker = null;
+      }
+    }
+
+    chooseMove(board, color, ruleSet, difficulty) {
+      return new Promise((resolve) => {
+        if (this.worker) {
+          const id = ++this.reqId;
+          this.pending.set(id, resolve);
+          this.worker.postMessage({ id, board, color, ruleSet, difficulty });
+        } else {
+          // Güvenli ana-iş-parçacığı yedeği (Worker engellenirse)
+          setTimeout(() => {
+            const turns = MoveGenerator.getLegalTurns(board, color, ruleSet);
+            if (!turns.length) return resolve({ move: null, depth: 0, nodes: 0 });
+            turns.sort((a, b) => b.captures.length - a.captures.length + (b.promote ? 1 : 0) - (a.promote ? 1 : 0));
+            resolve({ move: turns[0], depth: 1, nodes: turns.length });
+          }, 120);
+        }
+      });
+    }
+
+    cancelAll() {
+      this.pending.clear();
+    }
+  }
+
+  /* =========================================================================
+   * 6. GÖRSEL RENDERER (UIRenderer — Prosedürel Ahşap, Parçacık & Animasyon)
+   * ========================================================================= */
+  class UIRenderer {
+    constructor(canvas) {
+      this.canvas = canvas;
+      this.ctx = canvas.getContext('2d');
+      this.theme = 'wood';
+      this.flipped = false;
+      this.boardCache = document.createElement('canvas');
+      this.cacheDirty = true;
+      this.boardSize = 640;
+      this.sqSize = 80;
+      this.margin = 22;
+
+      this.particles = [];
+      this.ripples = [];
+      this.animatingPiece = null; // { piece, fromX, fromY, toX, toY, start, duration, onComplete }
+      this.dragState = null; // { piece, originR, originC, x, y }
+      this.hintMove = null; // { from: {r,c}, to: {r,c} }
+      this.lastMove = null; // { from: {r,c}, to: {r,c} }
+      this.pulseTime = 0;
+    }
+
+    setTheme(theme) {
+      if (this.theme !== theme) {
+        this.theme = theme;
+        this.cacheDirty = true;
+      }
+    }
+
+    setFlipped(flipped) {
+      if (this.flipped !== flipped) {
+        this.flipped = flipped;
+        this.cacheDirty = true;
+      }
+    }
+
+    resize() {
+      const rect = this.canvas.parentElement.getBoundingClientRect();
+      const pad = parseFloat(getComputedStyle(this.canvas.parentElement).paddingLeft) * 2 + 4;
+      const cssSize = Math.max(240, Math.floor(Math.min(rect.width, rect.height) - pad));
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      this.canvas.style.width = cssSize + 'px';
+      this.canvas.style.height = cssSize + 'px';
+      this.canvas.width = Math.round(cssSize * dpr);
+      this.canvas.height = Math.round(cssSize * dpr);
+      this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      this.boardSize = cssSize;
+      this.margin = Math.max(16, Math.round(cssSize * 0.04));
+      this.sqSize = (cssSize - this.margin * 2) / 8;
+      this.cacheDirty = true;
+    }
+
+    boardToPixel(r, c) {
+      const vr = this.flipped ? 7 - r : r;
+      const vc = this.flipped ? 7 - c : c;
+      return {
+        x: this.margin + (vc + 0.5) * this.sqSize,
+        y: this.margin + (vr + 0.5) * this.sqSize
+      };
+    }
+
+    pixelToBoard(px, py) {
+      const vc = Math.floor((px - this.margin) / this.sqSize);
+      const vr = Math.floor((py - this.margin) / this.sqSize);
+      if (vr < 0 || vr > 7 || vc < 0 || vc > 7) return null;
+      return {
+        r: this.flipped ? 7 - vr : vr,
+        c: this.flipped ? 7 - vc : vc
+      };
+    }
+
+    spawnRipple(r, c, color = '#f5b951') {
+      const p = this.boardToPixel(r, c);
+      this.ripples.push({
+        x: p.x,
+        y: p.y,
+        radius: this.sqSize * 0.12,
+        maxRadius: this.sqSize * 0.68,
+        alpha: 0.9,
+        color
+      });
+    }
+
+    spawnParticles(r, c, color = '#eab308', count = 14) {
+      const p = this.boardToPixel(r, c);
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+        const speed = (1.2 + Math.random() * 2.8) * (this.sqSize / 70);
+        this.particles.push({
+          x: p.x,
+          y: p.y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          size: 2.2 + Math.random() * 3.5,
+          life: 1,
+          decay: 0.024 + Math.random() * 0.02,
+          color
+        });
+      }
+    }
+
+    animateMove(piece, fromR, fromC, toR, toC, duration, onComplete) {
+      const from = this.boardToPixel(fromR, fromC);
+      const to = this.boardToPixel(toR, toC);
+      this.animatingPiece = {
+        piece,
+        fromR, fromC, toR, toC,
+        fromX: from.x, fromY: from.y,
+        toX: to.x, toY: to.y,
+        start: performance.now(),
+        duration,
+        onComplete
+      };
+    }
+
+    _buildBoardCache() {
+      const size = Math.round(this.boardSize);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      this.boardCache.width = Math.round(size * dpr);
+      this.boardCache.height = Math.round(size * dpr);
+      const c = this.boardCache.getContext('2d');
+      c.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Çerçeve / koordinat alanı
+      c.fillStyle = this.theme === 'wood' ? '#3a2213' : '#1b2029';
+      c.fillRect(0, 0, size, size);
+
+      const lightBase = this.theme === 'wood' ? '#e7cfa4' : '#3d4554';
+      const darkBase = this.theme === 'wood' ? '#7b4b29' : '#232833';
+      const grainLight = this.theme === 'wood' ? 'rgba(130, 82, 34, 0.08)' : 'rgba(255,255,255,0.025)';
+      const grainDark = this.theme === 'wood' ? 'rgba(30, 14, 5, 0.14)' : 'rgba(0,0,0,0.08)';
+
+      for (let vr = 0; vr < 8; vr++) {
+        for (let vc = 0; vc < 8; vc++) {
+          const isDark = (vr + vc) % 2 === 1;
+          const x = this.margin + vc * this.sqSize;
+          const y = this.margin + vr * this.sqSize;
+          c.fillStyle = isDark ? darkBase : lightBase;
+          c.fillRect(x, y, this.sqSize, this.sqSize);
+
+          // Prosedürel ahşap damarı / doku çizgileri
+          c.save();
+          c.beginPath();
+          c.rect(x, y, this.sqSize, this.sqSize);
+          c.clip();
+          c.strokeStyle = isDark ? grainDark : grainLight;
+          c.lineWidth = this.theme === 'wood' ? 1.4 : 0.8;
+          const step = this.theme === 'wood' ? 6 : 12;
+          const seed = (vr * 31 + vc * 17) % 9;
+          for (let g = -this.sqSize; g < this.sqSize * 1.4; g += step) {
+            c.beginPath();
+            const gy = y + g + seed;
+            c.moveTo(x - 2, gy);
+            if (this.theme === 'wood') {
+              c.bezierCurveTo(
+                x + this.sqSize * 0.35, gy + Math.sin(seed + g * 0.1) * 4,
+                x + this.sqSize * 0.65, gy - Math.cos(seed + g * 0.08) * 3,
+                x + this.sqSize + 2, gy + 1
+              );
+            } else {
+              c.lineTo(x + this.sqSize + 2, gy);
+            }
+            c.stroke();
+          }
+          c.restore();
+        }
+      }
+
+      // İç kenar çizgisi
+      c.strokeStyle = this.theme === 'wood' ? 'rgba(229, 190, 128, 0.35)' : 'rgba(148, 163, 184, 0.25)';
+      c.lineWidth = 1.5;
+      c.strokeRect(this.margin, this.margin, this.sqSize * 8, this.sqSize * 8);
+
+      // Koordinat etiketleri (A-H, 1-8)
+      c.fillStyle = this.theme === 'wood' ? '#d8bc93' : '#94a3b8';
+      c.font = `700 ${Math.max(9, Math.round(this.margin * 0.52))}px ${getComputedStyle(document.body).fontFamily}`;
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+
+      for (let i = 0; i < 8; i++) {
+        const fileLabel = FILES[this.flipped ? 7 - i : i];
+        const rankLabel = String(this.flipped ? i + 1 : 8 - i);
+        const cx = this.margin + (i + 0.5) * this.sqSize;
+        const cy = this.margin + (i + 0.5) * this.sqSize;
+        c.fillText(fileLabel, cx, this.margin * 0.5);
+        c.fillText(fileLabel, cx, size - this.margin * 0.5);
+        c.fillText(rankLabel, this.margin * 0.5, cy);
+        c.fillText(rankLabel, size - this.margin * 0.5, cy);
+      }
+
+      this.cacheDirty = false;
+    }
+
+    _drawPiece(ctx, piece, x, y, radius, elevated = false) {
+      const white = isWhite(piece);
+      const king = isKing(piece);
+      const darkTheme = this.theme === 'dark';
+
+      ctx.save();
+
+      // Gölge
+      ctx.beginPath();
+      ctx.arc(x + (elevated ? 3 : 0), y + (elevated ? 8 : 3.2), radius * (elevated ? 1.04 : 1.0), 0, Math.PI * 2);
+      ctx.fillStyle = elevated ? 'rgba(0,0,0,0.42)' : 'rgba(0,0,0,0.34)';
+      ctx.fill();
+
+      // Kalınlık kenarı (3B ahşap disk derinliği)
+      const sideGrad = ctx.createLinearGradient(x - radius, y, x + radius, y + radius);
+      if (white) {
+        sideGrad.addColorStop(0, darkTheme ? '#94a3b8' : '#a88251');
+        sideGrad.addColorStop(1, darkTheme ? '#64748b' : '#6e502c');
+      } else {
+        sideGrad.addColorStop(0, darkTheme ? '#374151' : '#3a291f');
+        sideGrad.addColorStop(1, darkTheme ? '#0b0f17' : '#120b07');
+      }
+      ctx.beginPath();
+      ctx.arc(x, y + 1.8, radius, 0, Math.PI * 2);
+      ctx.fillStyle = sideGrad;
+      ctx.fill();
+
+      // Üst yüzey gradyanı
+      const topGrad = ctx.createRadialGradient(
+        x - radius * 0.3, y - radius * 0.32, radius * 0.1,
+        x, y, radius
+      );
+      if (white) {
+        if (darkTheme) {
+          topGrad.addColorStop(0, '#ffffff');
+          topGrad.addColorStop(0.58, '#dbe2eb');
+          topGrad.addColorStop(1, '#9aa6b8');
+        } else {
+          topGrad.addColorStop(0, '#fff9ee');
+          topGrad.addColorStop(0.58, '#e3ca9e');
+          topGrad.addColorStop(1, '#b58e5b');
+        }
+      } else {
+        if (darkTheme) {
+          topGrad.addColorStop(0, '#5b6577');
+          topGrad.addColorStop(0.58, '#262f3f');
+          topGrad.addColorStop(1, '#0f141e');
+        } else {
+          topGrad.addColorStop(0, '#6a5241');
+          topGrad.addColorStop(0.58, '#2c1f17');
+          topGrad.addColorStop(1, '#120c08');
+        }
+      }
+
+      ctx.beginPath();
+      ctx.arc(x, y - 1, radius * 0.96, 0, Math.PI * 2);
+      ctx.fillStyle = topGrad;
+      ctx.fill();
+
+      // Torna izi halkaları
+      ctx.strokeStyle = white
+        ? (darkTheme ? 'rgba(71, 85, 105, 0.25)' : 'rgba(130, 92, 46, 0.28)')
+        : (darkTheme ? 'rgba(203, 213, 225, 0.16)' : 'rgba(199, 155, 103, 0.22)');
+      ctx.lineWidth = Math.max(1, radius * 0.055);
+      ctx.beginPath();
+      ctx.arc(x, y - 1, radius * 0.72, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(x, y - 1, radius * 0.45, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Dama (Altın Taç Amblemi)
+      if (king) {
+        const crownR = radius * 0.56;
+        // Parlak altın halka
+        ctx.strokeStyle = '#f5b942';
+        ctx.lineWidth = Math.max(2, radius * 0.09);
+        ctx.beginPath();
+        ctx.arc(x, y - 1, radius * 0.8, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Taç şekli
+        ctx.fillStyle = '#fbbf24';
+        ctx.strokeStyle = '#92400e';
+        ctx.lineWidth = Math.max(1, radius * 0.045);
+        ctx.beginPath();
+        const cy = y + 1;
+        ctx.moveTo(x - crownR * 0.72, cy + crownR * 0.45);
+        ctx.lineTo(x - crownR * 0.82, cy - crownR * 0.25);
+        ctx.lineTo(x - crownR * 0.34, cy + crownR * 0.05);
+        ctx.lineTo(x, cy - crownR * 0.62);
+        ctx.lineTo(x + crownR * 0.34, cy + crownR * 0.05);
+        ctx.lineTo(x + crownR * 0.82, cy - crownR * 0.25);
+        ctx.lineTo(x + crownR * 0.72, cy + crownR * 0.45);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // İnce ışık yansıması
+      ctx.beginPath();
+      ctx.arc(x - radius * 0.26, y - radius * 0.3, radius * 0.28, Math.PI * 1.1, Math.PI * 1.85);
+      ctx.strokeStyle = 'rgba(255,255,255,0.28)';
+      ctx.lineWidth = Math.max(1, radius * 0.06);
+      ctx.lineCap = 'round';
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    render(now, state, selected, validTargets, forcedOrigins) {
+      if (this.cacheDirty) this._buildBoardCache();
+      this.pulseTime = now * 0.0045;
+
+      const ctx = this.ctx;
+      ctx.clearRect(0, 0, this.boardSize, this.boardSize);
+      ctx.drawImage(this.boardCache, 0, 0, this.boardSize, this.boardSize);
+
+      // Son hamle vurgusu
+      if (this.lastMove) {
+        [this.lastMove.from, this.lastMove.to].forEach((pos) => {
+          const vr = this.flipped ? 7 - pos.r : pos.r;
+          const vc = this.flipped ? 7 - pos.c : pos.c;
+          ctx.fillStyle = this.theme === 'wood' ? 'rgba(245, 194, 66, 0.28)' : 'rgba(96, 165, 250, 0.24)';
+          ctx.fillRect(this.margin + vc * this.sqSize, this.margin + vr * this.sqSize, this.sqSize, this.sqSize);
+        });
+      }
+
+      // Zorunlu yeme taşları (hafif nabız gibi parlayan aura)
+      const pulse = 0.5 + 0.5 * Math.sin(this.pulseTime);
+      if (forcedOrigins && forcedOrigins.size > 0 && !state.gameOver) {
+        forcedOrigins.forEach((key) => {
+          const [r, c] = key.split(',').map(Number);
+          const p = this.boardToPixel(r, c);
+          ctx.save();
+          ctx.strokeStyle = `rgba(250, 204, 21, ${0.42 + pulse * 0.48})`;
+          ctx.lineWidth = 3 + pulse * 1.5;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, this.sqSize * (0.43 + pulse * 0.03), 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        });
+      }
+
+      // Seçili kare vurgusu
+      if (selected) {
+        const vr = this.flipped ? 7 - selected.r : selected.r;
+        const vc = this.flipped ? 7 - selected.c : selected.c;
+        ctx.fillStyle = 'rgba(234, 179, 8, 0.34)';
+        ctx.fillRect(this.margin + vc * this.sqSize, this.margin + vr * this.sqSize, this.sqSize, this.sqSize);
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(this.margin + vc * this.sqSize + 1.25, this.margin + vr * this.sqSize + 1.25, this.sqSize - 2.5, this.sqSize - 2.5);
+      }
+
+      // İpucu oku
+      if (this.hintMove) {
+        const f = this.boardToPixel(this.hintMove.from.r, this.hintMove.from.c);
+        const t = this.boardToPixel(this.hintMove.to.r, this.hintMove.to.c);
+        ctx.save();
+        ctx.strokeStyle = '#38bdf8';
+        ctx.fillStyle = '#38bdf8';
+        ctx.lineWidth = 4;
+        ctx.setLineDash([7, 5]);
+        ctx.beginPath();
+        ctx.moveTo(f.x, f.y);
+        ctx.lineTo(t.x, t.y);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        const angle = Math.atan2(t.y - f.y, t.x - f.x);
+        const headLen = this.sqSize * 0.22;
+        ctx.beginPath();
+        ctx.moveTo(t.x, t.y);
+        ctx.lineTo(t.x - headLen * Math.cos(angle - Math.PI / 6), t.y - headLen * Math.sin(angle - Math.PI / 6));
+        ctx.lineTo(t.x - headLen * Math.cos(angle + Math.PI / 6), t.y - headLen * Math.sin(angle + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Geçerli hedef kare göstergeleri
+      if (validTargets && validTargets.length > 0) {
+        validTargets.forEach((t) => {
+          const p = this.boardToPixel(t.r, t.c);
+          ctx.save();
+          if (t.isCapture) {
+            ctx.strokeStyle = 'rgba(248, 113, 113, 0.9)';
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, this.sqSize * 0.34, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.fillStyle = 'rgba(248, 113, 113, 0.22)';
+            ctx.fill();
+          } else {
+            ctx.fillStyle = 'rgba(250, 204, 21, 0.72)';
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, this.sqSize * 0.145, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = 'rgba(0,0,0,0.3)';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+          ctx.restore();
+        });
+      }
+
+      // Taşları çiz
+      const pieceRadius = this.sqSize * 0.39;
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const piece = state.board[r][c];
+          if (!piece) continue;
+          if (this.dragState && this.dragState.originR === r && this.dragState.originC === c) continue;
+          if (this.animatingPiece && this.animatingPiece.toR === r && this.animatingPiece.toC === c) continue;
+          const pos = this.boardToPixel(r, c);
+          this._drawPiece(ctx, piece, pos.x, pos.y, pieceRadius, false);
+        }
+      }
+
+      // Kayan/Zıplayan animasyonlu taş
+      if (this.animatingPiece) {
+        const anim = this.animatingPiece;
+        const elapsed = now - anim.start;
+        const t = Math.min(1, elapsed / anim.duration);
+        const ease = 1 - Math.pow(1 - t, 3);
+        const x = anim.fromX + (anim.toX - anim.fromX) * ease;
+        const y = anim.fromY + (anim.toY - anim.fromY) * ease - Math.sin(t * Math.PI) * (this.sqSize * 0.18);
+        this._drawPiece(ctx, anim.piece, x, y, pieceRadius * 1.03, true);
+        if (t >= 1) {
+          const done = anim.onComplete;
+          this.animatingPiece = null;
+          if (done) done();
+        }
+      }
+
+      // Sürüklenen taş
+      if (this.dragState) {
+        this._drawPiece(ctx, this.dragState.piece, this.dragState.x, this.dragState.y, pieceRadius * 1.07, true);
+      }
+
+      // Dalgalanma (ripple) efektleri
+      for (let i = this.ripples.length - 1; i >= 0; i--) {
+        const rp = this.ripples[i];
+        rp.radius += (rp.maxRadius - rp.radius) * 0.14;
+        rp.alpha -= 0.032;
+        if (rp.alpha <= 0) {
+          this.ripples.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.strokeStyle = rp.color;
+        ctx.globalAlpha = rp.alpha;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(rp.x, rp.y, rp.radius, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Parçacık efektleri
+      for (let i = this.particles.length - 1; i >= 0; i--) {
+        const pt = this.particles[i];
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+        pt.vy += 0.06;
+        pt.life -= pt.decay;
+        if (pt.life <= 0) {
+          this.particles.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = pt.life;
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.size * pt.life, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+  }
+
+  /* =========================================================================
+   * 7. OYUN KONTROLCÜSÜ (GameController)
+   * ========================================================================= */
+  class GameController {
+    constructor() {
+      this.canvas = document.getElementById('boardCanvas');
+      this.audio = new AudioEngine();
+      this.ai = new AIController();
+      this.renderer = new UIRenderer(this.canvas);
+      this.state = new BoardState();
+
+      this.selected = null; // { r, c }
+      this.activeTurnPool = null; // Zincirleme yeme sırasında filtrelenmiş kalan turlar
+      this.multiJumpStepIndex = 0;
+      this.multiJumpPiece = null;
+      this.multiJumpOrigin = null;
+      this.multiJumpAccumulatedCap = [];
+      this.isAnimating = false;
+      this.aiThinking = false;
+      this.rafId = null;
+
+      // Geçici modal seçim ayarları
+      this.pendingConfig = {
+        ruleSet: 'turkish',
+        mode: 'ai',
+        humanColor: WHITE,
+        difficulty: 'medium',
+        timeControl: 'none',
+        theme: 'wood'
+      };
+
+      this._bindDOM();
+      this._loadSavedTheme();
+      this._updateMiniRules();
+      this._syncUI();
+      this._startLoop();
+    }
+
+    _loadSavedTheme() {
+      try {
+        const savedTheme = localStorage.getItem('dama_theme');
+        if (savedTheme === 'dark' || savedTheme === 'wood') {
+          this.pendingConfig.theme = savedTheme;
+          this.applyTheme(savedTheme);
+        }
+      } catch (e) {}
+      this._updateMuteIcon();
+    }
+
+    applyTheme(theme) {
+      document.body.setAttribute('data-theme', theme);
+      this.renderer.setTheme(theme);
+      try {
+        localStorage.setItem('dama_theme', theme);
+      } catch (e) {}
+      // Modal içindeki tema butonunu senkronla
+      document.querySelectorAll('#optTheme .seg-btn').forEach((b) => {
+        b.classList.toggle('selected', b.dataset.value === theme);
+      });
+    }
+
+    _updateMuteIcon() {
+      const icon = document.getElementById('soundIcon');
+      if (this.audio.muted) {
+        icon.innerHTML = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>';
+      } else {
+        icon.innerHTML = '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/>';
+      }
+    }
+
+    toast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s';
+        setTimeout(() => el.remove(), 260);
+      }, 2400);
+    }
+
+    _bindDOM() {
+      window.addEventListener('resize', () => this.renderer.resize());
+      window.addEventListener('load', () => this.renderer.resize());
+      this.renderer.resize();
+
+      // Üst çubuk butonları
+      document.getElementById('btnNewGame').addEventListener('click', () => {
+        this._syncModalWithCurrent();
+        document.getElementById('modalNewGame').classList.add('open');
+      });
+      document.getElementById('closeNewGame').addEventListener('click', () => {
+        document.getElementById('modalNewGame').classList.remove('open');
+      });
+
+      document.getElementById('btnRules').addEventListener('click', () => {
+        document.getElementById('modalRules').classList.add('open');
+      });
+      document.getElementById('closeRules').addEventListener('click', () => {
+        document.getElementById('modalRules').classList.remove('open');
+      });
+      document.getElementById('btnOkRules').addEventListener('click', () => {
+        document.getElementById('modalRules').classList.remove('open');
+      });
+
+      document.getElementById('btnTheme').addEventListener('click', () => {
+        const next = document.body.getAttribute('data-theme') === 'wood' ? 'dark' : 'wood';
+        this.pendingConfig.theme = next;
+        this.applyTheme(next);
+      });
+
+      document.getElementById('btnMute').addEventListener('click', () => {
+        const muted = this.audio.toggleMute();
+        this._updateMuteIcon();
+        this.toast(muted ? 'Ses kapatıldı.' : 'Ses açıldı.');
+      });
+
+      // Oyun kontrol butonları
+      document.getElementById('btnUndo').addEventListener('click', () => this.handleUndo());
+      document.getElementById('btnHint').addEventListener('click', () => this.handleHint());
+      document.getElementById('btnFlip').addEventListener('click', () => {
+        this.renderer.setFlipped(!this.renderer.flipped);
+      });
+      document.getElementById('btnRestart').addEventListener('click', () => this.startNewGame(this.pendingConfig));
+
+      // Oyun sonu modalı
+      document.getElementById('btnGoClose').addEventListener('click', () => {
+        document.getElementById('modalGameOver').classList.remove('open');
+      });
+      document.getElementById('btnGoRematch').addEventListener('click', () => {
+        document.getElementById('modalGameOver').classList.remove('open');
+        this.startNewGame(this.pendingConfig);
+      });
+
+      // Segmented buton grupları (Yeni Oyun modalı)
+      const bindSeg = (containerId, key) => {
+        const container = document.getElementById(containerId);
+        container.querySelectorAll('.seg-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            container.querySelectorAll('.seg-btn').forEach((b) => b.classList.remove('selected'));
+            btn.classList.add('selected');
+            this.pendingConfig[key] = btn.dataset.value;
+            if (key === 'mode') {
+              const isAI = btn.dataset.value === 'ai';
+              document.getElementById('groupColor').style.display = isAI ? 'flex' : 'none';
+              document.getElementById('groupDifficulty').style.display = isAI ? 'flex' : 'none';
+            }
+          });
+        });
+      };
+      bindSeg('optRule', 'ruleSet');
+      bindSeg('optMode', 'mode');
+      bindSeg('optColor', 'humanColor');
+      bindSeg('optDifficulty', 'difficulty');
+      bindSeg('optTime', 'timeControl');
+      bindSeg('optTheme', 'theme');
+
+      document.getElementById('btnStartConfigured').addEventListener('click', () => {
+        this.applyTheme(this.pendingConfig.theme);
+        document.getElementById('modalNewGame').classList.remove('open');
+        this.startNewGame(this.pendingConfig);
+      });
+
+      // Canvas Pointer Olayları (Click-to-Move + Drag-and-Drop, desktop + dokunmatik)
+      this._bindCanvasEvents();
+    }
+
+    _syncModalWithCurrent() {
+      const syncGroup = (id, val) => {
+        document.querySelectorAll(`#${id} .seg-btn`).forEach((b) => {
+          b.classList.toggle('selected', b.dataset.value === val);
+        });
+      };
+      syncGroup('optRule', this.state.ruleSet);
+      syncGroup('optMode', this.state.mode);
+      syncGroup('optColor', this.state.humanColor);
+      syncGroup('optDifficulty', this.state.difficulty);
+      syncGroup('optTime', this.state.timeControl);
+      syncGroup('optTheme', this.renderer.theme);
+
+      const isAI = this.state.mode === 'ai';
+      document.getElementById('groupColor').style.display = isAI ? 'flex' : 'none';
+      document.getElementById('groupDifficulty').style.display = isAI ? 'flex' : 'none';
+    }
+
+    startNewGame(config) {
+      this.ai.cancelAll();
+      this.isAnimating = false;
+      this.aiThinking = false;
+      this.selected = null;
+      this._resetMultiJump();
+      this.renderer.hintMove = null;
+      this.renderer.lastMove = null;
+      this.renderer.animatingPiece = null;
+      this.renderer.dragState = null;
+
+      this.state = new BoardState(config);
+      this.renderer.setFlipped(config.mode === 'ai' && config.humanColor === BLACK);
+      this._updateMiniRules();
+      this._syncUI();
+      this.audio.unlock();
+      this.toast('Yeni oyun başladı!', 'success');
+
+      this._maybeTriggerAI();
+    }
+
+    _resetMultiJump() {
+      this.activeTurnPool = null;
+      this.multiJumpStepIndex = 0;
+      this.multiJumpPiece = null;
+      this.multiJumpOrigin = null;
+      this.multiJumpAccumulatedCap = [];
+    }
+
+    _isHumanTurn() {
+      if (this.state.gameOver) return false;
+      if (this.state.mode === 'pvp') return true;
+      return this.state.turn === this.state.humanColor;
+    }
+
+    _getPointerPos(evt) {
+      const rect = this.canvas.getBoundingClientRect();
+      return {
+        x: evt.clientX - rect.left,
+        y: evt.clientY - rect.top
+      };
+    }
+
+    _getForcedOriginSet() {
+      const set = new Set();
+      if (this.activeTurnPool) {
+        if (this.selected) set.add(`${this.selected.r},${this.selected.c}`);
+        return set;
+      }
+      if (this.state.hasForcedCapture()) {
+        for (const t of this.state.legalTurns) {
+          set.add(`${t.from.r},${t.from.c}`);
+        }
+      }
+      return set;
+    }
+
+    _getValidTargetsForSelected() {
+      if (!this.selected) return [];
+      const pool = this.activeTurnPool || this.state.legalTurns.filter(
+        (t) => t.from.r === this.selected.r && t.from.c === this.selected.c
+      );
+      const stepIdx = this.multiJumpStepIndex;
+      const seen = new Set();
+      const targets = [];
+
+      for (const turn of pool) {
+        const st = turn.steps[stepIdx];
+        if (!st) continue;
+        const key = `${st.r},${st.c}`;
+        if (!seen.has(key)) {
+          seen.add(key);
+          targets.push({ r: st.r, c: st.c, isCapture: !!st.cap });
+        }
+      }
+      return targets;
+    }
+
+    _bindCanvasEvents() {
+      let dragStartPos = null;
+      let isDragging = false;
+
+      this.canvas.addEventListener('pointerdown', (e) => {
+        this.audio.unlock();
+        if (this.isAnimating || this.aiThinking || !this._isHumanTurn()) return;
+
+        const pt = this._getPointerPos(e);
+        const sq = this.renderer.pixelToBoard(pt.x, pt.y);
+        if (!sq) return;
+
+        dragStartPos = pt;
+        isDragging = false;
+
+        const piece = this.state.board[sq.r][sq.c];
+
+        // Zincirleme yeme ortasındaysak sadece devam karesi veya aynı taş
+        if (this.activeTurnPool) {
+          const validTargets = this._getValidTargetsForSelected();
+          if (validTargets.some((t) => t.r === sq.r && t.c === sq.c)) {
+            this._executePlayerStep(sq.r, sq.c);
+            return;
+          }
+          if (this.selected && sq.r === this.selected.r && sq.c === this.selected.c) {
+            this.canvas.setPointerCapture(e.pointerId);
+            this.renderer.dragState = {
+              piece: this.state.board[sq.r][sq.c],
+              originR: sq.r,
+              originC: sq.c,
+              x: pt.x,
+              y: pt.y
+            };
+            return;
+          }
+          this.audio.playInvalid();
+          this.toast('Zincirleme yemeyi tamamlamalısınız!', 'warning');
+          return;
+        }
+
+        // Eğer zaten bir taş seçiliyse ve hedef kareye tıklandıysa
+        if (this.selected) {
+          const targets = this._getValidTargetsForSelected();
+          if (targets.some((t) => t.r === sq.r && t.c === sq.c)) {
+            this._executePlayerStep(sq.r, sq.c);
+            return;
+          }
+        }
+
+        // Kendi taşını seç / sürüklemeye başla
+        if (piece && pieceColor(piece) === this.state.turn) {
+          const matchingTurns = this.state.legalTurns.filter(
+            (t) => t.from.r === sq.r && t.from.c === sq.c
+          );
+          if (matchingTurns.length === 0) {
+            this.audio.playInvalid();
+            if (this.state.hasForcedCapture()) {
+              this.toast('Zorunlu yeme! En çok taş yiyen hamleyi seçmelisiniz.', 'warning');
+            } else {
+              this.toast('Bu taşın geçerli hamlesi yok.', 'warning');
+            }
+            return;
+          }
+
+          this.selected = { r: sq.r, c: sq.c };
+          this.renderer.hintMove = null;
+          this.canvas.setPointerCapture(e.pointerId);
+          this.renderer.dragState = {
+            piece,
+            originR: sq.r,
+            originC: sq.c,
+            x: pt.x,
+            y: pt.y
+          };
+        } else if (this.selected) {
+          this.selected = null;
+        }
+      });
+
+      this.canvas.addEventListener('pointermove', (e) => {
+        if (!this.renderer.dragState) return;
+        const pt = this._getPointerPos(e);
+        if (dragStartPos && Math.hypot(pt.x - dragStartPos.x, pt.y - dragStartPos.y) > 5) {
+          isDragging = true;
+        }
+        this.renderer.dragState.x = pt.x;
+        this.renderer.dragState.y = pt.y;
+      });
+
+      const endDrag = (e) => {
+        if (!this.renderer.dragState) return;
+        const drag = this.renderer.dragState;
+        this.renderer.dragState = null;
+
+        if (!isDragging) return; // Normal tıklama olarak kalsın
+
+        const pt = this._getPointerPos(e);
+        const sq = this.renderer.pixelToBoard(pt.x, pt.y);
+        if (!sq || (sq.r === drag.originR && sq.c === drag.originC)) return;
+
+        const targets = this._getValidTargetsForSelected();
+        if (targets.some((t) => t.r === sq.r && t.c === sq.c)) {
+          this._executePlayerStep(sq.r, sq.c);
+        } else {
+          this.audio.playInvalid();
+          if (this.state.hasForcedCapture()) {
+            this.toast('Geçersiz kare! Zorunlu yeme kuralına uyun.', 'warning');
+          }
+        }
+      };
+
+      this.canvas.addEventListener('pointerup', endDrag);
+      this.canvas.addEventListener('pointercancel', endDrag);
+    }
+
+    _executePlayerStep(destR, destC) {
+      const pool = this.activeTurnPool || this.state.legalTurns.filter(
+        (t) => t.from.r === this.selected.r && t.from.c === this.selected.c
+      );
+      const stepIdx = this.multiJumpStepIndex;
+      const matching = pool.filter((t) => t.steps[stepIdx] && t.steps[stepIdx].r === destR && t.steps[stepIdx].c === destC);
+      if (matching.length === 0) return;
+
+      const chosenStep = matching[0].steps[stepIdx];
+      const hasMoreSteps = matching[0].steps.length > stepIdx + 1;
+
+      this.renderer.hintMove = null;
+
+      if (hasMoreSteps) {
+        // Zincirleme yeme ara adımı: taşı hemen taşı ve yenen taşı anında kaldır!
+        if (!this.activeTurnPool) {
+          // İlk ara adım için orijinal durumu sakla (undo için)
+          this._savedPreMultiJump = {
+            board: cloneBoard(this.state.board),
+            from: { ...this.selected }
+          };
+          this.multiJumpOrigin = { ...this.selected };
+          this.multiJumpPiece = this.state.board[this.selected.r][this.selected.c];
+        }
+
+        const movingPiece = this.state.board[this.selected.r][this.selected.c];
+        this.state.board[this.selected.r][this.selected.c] = null;
+        if (chosenStep.cap) {
+          this.state.board[chosenStep.cap.r][chosenStep.cap.c] = null;
+          this.multiJumpAccumulatedCap.push(chosenStep.cap);
+          this.renderer.spawnRipple(chosenStep.cap.r, chosenStep.cap.c, '#f87171');
+          this.renderer.spawnParticles(chosenStep.cap.r, chosenStep.cap.c, '#d9a04a', 12);
+          this.audio.playCapture();
+        }
+        this.state.board[destR][destC] = movingPiece;
+
+        this.activeTurnPool = matching;
+        this.multiJumpStepIndex = stepIdx + 1;
+        this.selected = { r: destR, c: destC };
+        this.renderer.lastMove = { from: this.multiJumpOrigin, to: { r: destR, c: destC } };
+        this._syncUI();
+        return;
+      }
+
+      // Son adım: eğer zincirleme yemeden geldiysek tahtayı orijinal haline döndürüp commitTurn'ü temiz çalıştır
+      const fullTurn = matching[0];
+      const preBoard = this._savedPreMultiJump ? this._savedPreMultiJump.board : null;
+      const fromR = this.selected.r;
+      const fromC = this.selected.c;
+      const piece = this.state.board[fromR][fromC];
+
+      this.isAnimating = true;
+      this.selected = null;
+      this._resetMultiJump();
+      this._savedPreMultiJump = null;
+
+      if (preBoard) {
+        this.state.board = preBoard;
+      }
+
+      // Animasyon sırasında hedefi geçici koy, bitince commitTurn yap
+      const animDuration = chosenStep.cap ? 210 : 170;
+      const targetBoardPiece = this.state.board[fullTurn.from.r][fullTurn.from.c];
+      this.state.commitTurn(fullTurn);
+      this.renderer.lastMove = { from: fullTurn.from, to: { r: destR, c: destC } };
+
+      this.renderer.animateMove(piece || targetBoardPiece, fromR, fromC, destR, destC, animDuration, () => {
+        this.isAnimating = false;
+        if (chosenStep.cap) {
+          this.audio.playCapture();
+          this.renderer.spawnRipple(chosenStep.cap.r, chosenStep.cap.c, '#f87171');
+          this.renderer.spawnParticles(chosenStep.cap.r, chosenStep.cap.c, '#d9a04a', 14);
+        } else {
+          this.audio.playMove();
+        }
+        if (fullTurn.promote) {
+          this.audio.playPromote();
+          this.renderer.spawnRipple(destR, destC, '#facc15');
+          this.renderer.spawnParticles(destR, destC, '#fde047', 22);
+          this.toast('Taşınız Dama oldu! ★', 'success');
+        }
+        this._syncUI();
+        this._checkShowGameOver();
+        this._maybeTriggerAI();
+      });
+    }
+
+    _executeAITurn(turn, depth, nodes) {
+      if (!turn || this.state.gameOver) {
+        this.aiThinking = false;
+        this._syncUI();
+        return;
+      }
+
+      document.getElementById('aiInfoLabel').textContent = `YZ: Derinlik ${depth} (${nodes} düğüm)`;
+      const preBoard = cloneBoard(this.state.board);
+      const startPiece = preBoard[turn.from.r][turn.from.c];
+
+      this.isAnimating = true;
+      this.aiThinking = false;
+      this.renderer.hintMove = null;
+
+      // Adım adım animasyonlu AI hamlesi
+      let stepIdx = 0;
+      const playNextStep = () => {
+        if (stepIdx >= turn.steps.length) {
+          this.state.board = preBoard;
+          this.state.commitTurn(turn);
+          this.isAnimating = false;
+          if (turn.promote) {
+            this.audio.playPromote();
+            const last = turn.steps[turn.steps.length - 1];
+            this.renderer.spawnRipple(last.r, last.c, '#facc15');
+            this.renderer.spawnParticles(last.r, last.c, '#fde047', 22);
+          }
+          this._syncUI();
+          this._checkShowGameOver();
+          return;
+        }
+
+        const prev = stepIdx === 0 ? turn.from : turn.steps[stepIdx - 1];
+        const st = turn.steps[stepIdx];
+        stepIdx++;
+
+        // Görsel ara tahta güncellemesi
+        this.state.board[prev.r][prev.c] = null;
+        this.state.board[st.r][st.c] = startPiece;
+        this.renderer.lastMove = { from: turn.from, to: { r: st.r, c: st.c } };
+
+        this.renderer.animateMove(startPiece, prev.r, prev.c, st.r, st.c, st.cap ? 250 : 210, () => {
+          if (st.cap) {
+            this.state.board[st.cap.r][st.cap.c] = null;
+            this.audio.playCapture();
+            this.renderer.spawnRipple(st.cap.r, st.cap.c, '#f87171');
+            this.renderer.spawnParticles(st.cap.r, st.cap.c, '#d9a04a', 14);
+          } else {
+            this.audio.playMove();
+          }
+          setTimeout(playNextStep, st.cap ? 90 : 0);
+        });
+      };
+
+      playNextStep();
+    }
+
+    async _maybeTriggerAI() {
+      if (this.state.gameOver || this.state.mode !== 'ai') return;
+      if (this.state.turn === this.state.humanColor) return;
+
+      this.aiThinking = true;
+      this._syncUI();
+      const startTime = performance.now();
+
+      const result = await this.ai.chooseMove(
+        cloneBoard(this.state.board),
+        this.state.turn,
+        this.state.ruleSet,
+        this.state.difficulty
+      );
+
+      // Eğer kullanıcı arada sıfırlama/geri alma yaptıysa sonucu yoksay
+      if (!this.aiThinking || this.state.gameOver) return;
+
+      const elapsed = performance.now() - startTime;
+      const minThink = this.state.difficulty === 'easy' ? 280 : 340;
+      const delay = Math.max(0, minThink - elapsed);
+
+      setTimeout(() => {
+        if (!this.aiThinking || this.state.gameOver) return;
+        this._executeAITurn(result.move, result.depth, result.nodes);
+      }, delay);
+    }
+
+    handleUndo() {
+      if (this.isAnimating) return;
+
+      // Zincirleme yeme ortasında iptal et
+      if (this.activeTurnPool && this._savedPreMultiJump) {
+        this.state.board = this._savedPreMultiJump.board;
+        this._savedPreMultiJump = null;
+        this.selected = null;
+        this._resetMultiJump();
+        this.toast('Zincirleme hamle iptal edildi.');
+        this._syncUI();
+        return;
+      }
+
+      if (this.state.history.length === 0) {
+        this.toast('Geri alınacak hamle yok.');
+        return;
+      }
+
+      this.ai.cancelAll();
+      this.aiThinking = false;
+      this.renderer.hintMove = null;
+
+      // YZ modundaysa insanın hamlesine geri dönmek için 2 yarım hamle geri al
+      const steps = (this.state.mode === 'ai' && this.state.turn === this.state.humanColor && this.state.history.length >= 2) ? 2 : 1;
+      this.state.undo(steps);
+      this.selected = null;
+      this.renderer.lastMove = null;
+      this._syncUI();
+      this.toast('Hamle geri alındı.');
+    }
+
+    async handleHint() {
+      if (this.isAnimating || this.aiThinking || !this._isHumanTurn() || this.state.gameOver) return;
+      if (this.activeTurnPool) {
+        const nextStep = this.activeTurnPool[0].steps[this.multiJumpStepIndex];
+        if (nextStep) {
+          this.renderer.hintMove = { from: { ...this.selected }, to: { r: nextStep.r, c: nextStep.c } };
+          this.toast('Devam edilmesi gereken kare işaretlendi.');
+        }
+        return;
+      }
+
+      this.toast('En iyi hamle hesaplanıyor...');
+      const hintDiff = this.state.difficulty === 'master' ? 'master' : 'medium';
+      const result = await this.ai.chooseMove(
+        cloneBoard(this.state.board),
+        this.state.turn,
+        this.state.ruleSet,
+        hintDiff
+      );
+      if (result && result.move) {
+        const m = result.move;
+        this.renderer.hintMove = { from: m.from, to: { r: m.steps[0].r, c: m.steps[0].c } };
+        this.toast(`Önerilen hamle: ${MoveGenerator.formatNotation(m)}`, 'success');
+      }
+    }
+
+    _checkShowGameOver() {
+      if (!this.state.gameOver) return;
+      const go = this.state.gameOver;
+      const trophy = document.getElementById('goTrophy');
+      const res = document.getElementById('goResult');
+      const reason = document.getElementById('goReason');
+
+      if (go.winner === 'draw') {
+        trophy.textContent = '🤝';
+        res.textContent = 'Berabere!';
+        this.audio.playGameOver(false);
+      } else {
+        const wName = go.winner === WHITE ? 'Beyaz' : 'Siyah';
+        trophy.textContent = '🏆';
+        res.textContent = `${wName} Kazandı!`;
+        const humanWon = this.state.mode === 'pvp' || go.winner === this.state.humanColor;
+        this.audio.playGameOver(humanWon);
+      }
+      reason.textContent = go.reason;
+      document.getElementById('modalGameOver').classList.add('open');
+    }
+
+    _updateMiniRules() {
+      const list = document.getElementById('miniRulesList');
+      if (this.state.ruleSet === 'turkish') {
+        list.innerHTML = `
+          <li><strong>Hareket:</strong> Taşlar ileri veya yanlara 1 kare gider.</li>
+          <li><strong>Zorunlu Yeme:</strong> Taş yeme varsa mutlaka oynanmalıdır.</li>
+          <li><strong>En Çok Yeme:</strong> En fazla taş alan dizi zorunludur.</li>
+          <li><strong>Dama:</strong> 8. sırada taç takar; dört dik yönde serbestçe hareket eder ve yer.</li>
+          <li><strong>1'e 1:</strong> İki tarafta tek taş kalırsa berabere biter.</li>
+        `;
+      } else {
+        list.innerHTML = `
+          <li><strong>Hareket:</strong> Taşlar çapraz ileri 1 kare gider.</li>
+          <li><strong>Zorunlu Yeme:</strong> Yeme fırsatı varsa alınmalıdır.</li>
+          <li><strong>Şah/Dama:</strong> Son sırada terfi eder; dört çapraz yönde 1 kare gider.</li>
+          <li><strong>Hedef:</strong> Rakibin taşlarını bitir veya hareketini kitle.</li>
+        `;
+      }
+    }
+
+    _formatClock(ms) {
+      if (this.state.timeControl === 'none') return '∞';
+      const totalSec = Math.max(0, Math.ceil(ms / 1000));
+      const m = Math.floor(totalSec / 60);
+      const s = totalSec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    _syncUI() {
+      const s = this.state;
+      const diffLabels = { easy: 'Kolay', medium: 'Orta', master: 'Usta' };
+      const ruleText = s.ruleSet === 'turkish' ? 'Türk Daması' : 'Klasik Dama';
+      const modeText = s.mode === 'ai' ? `Yapay Zekaya Karşı • ${diffLabels[s.difficulty]}` : 'İki Oyunculu';
+      const timeText = s.timeControl === 'none' ? 'Süresiz' : s.timeControl;
+
+      document.getElementById('headerTitle').textContent = ruleText.toUpperCase();
+      document.getElementById('headerSubtitle').textContent = `${modeText} • ${timeText}`;
+      document.getElementById('ruleBadge').textContent = ruleText;
+
+      // Oyuncu isimleri
+      const aiTag = `YZ (${diffLabels[s.difficulty]})`;
+      document.getElementById('nameWhite').textContent = s.mode === 'ai' && s.humanColor === BLACK ? 'Beyaz (YZ)' : 'Beyaz';
+      document.getElementById('subWhite').textContent = s.mode === 'ai' && s.humanColor === BLACK ? aiTag : 'Oyuncu';
+      document.getElementById('nameBlack').textContent = s.mode === 'ai' && s.humanColor === WHITE ? 'Siyah (YZ)' : 'Siyah';
+      document.getElementById('subBlack').textContent = s.mode === 'ai' && s.humanColor === WHITE ? aiTag : 'Oyuncu';
+
+      document.getElementById('cardWhite').classList.toggle('active', s.turn === WHITE && !s.gameOver);
+      document.getElementById('cardBlack').classList.toggle('active', s.turn === BLACK && !s.gameOver);
+
+      // Taş sayıları & yenilen taşlar
+      const wCnt = s.countPieces(WHITE);
+      const bCnt = s.countPieces(BLACK);
+      document.getElementById('countWhite').textContent = `${wCnt.total} taş${wCnt.kings ? ` (${wCnt.kings}★)` : ''}`;
+      document.getElementById('countBlack').textContent = `${bCnt.total} taş${bCnt.kings ? ` (${bCnt.kings}★)` : ''}`;
+
+      const renderDots = (containerId, list, dotClass) => {
+        const el = document.getElementById(containerId);
+        el.innerHTML = '';
+        list.forEach(() => {
+          const d = document.createElement('span');
+          d.className = `cap-dot ${dotClass}`;
+          el.appendChild(d);
+        });
+      };
+      renderDots('capWhiteDots', s.capturedByWhite, 'black');
+      renderDots('capBlackDots', s.capturedByBlack, 'white');
+
+      // Avantaj puanı
+      const wScore = s.materialScore(WHITE);
+      const bScore = s.materialScore(BLACK);
+      const advW = document.getElementById('advWhite');
+      const advB = document.getElementById('advBlack');
+      if (wScore > bScore) {
+        advW.style.display = 'inline-block';
+        advW.textContent = `+${wScore - bScore}`;
+        advB.style.display = 'none';
+      } else if (bScore > wScore) {
+        advB.style.display = 'inline-block';
+        advB.textContent = `+${bScore - wScore}`;
+        advW.style.display = 'none';
+      } else {
+        advW.style.display = 'none';
+        advB.style.display = 'none';
+      }
+
+      // Saatler
+      const cw = document.getElementById('clockWhite');
+      const cb = document.getElementById('clockBlack');
+      cw.textContent = this._formatClock(s.clocks[WHITE]);
+      cb.textContent = this._formatClock(s.clocks[BLACK]);
+      cw.classList.toggle('low', s.timeControl !== 'none' && s.clocks[WHITE] < 15000);
+      cb.classList.toggle('low', s.timeControl !== 'none' && s.clocks[BLACK] < 15000);
+
+      // Durum göstergesi
+      const statusDot = document.getElementById('statusDot');
+      const statusMain = document.getElementById('statusMain');
+      const statusDetail = document.getElementById('statusDetail');
+      statusDot.classList.toggle('thinking', this.aiThinking);
+      statusDetail.classList.remove('forced');
+
+      if (s.gameOver) {
+        statusMain.textContent = s.gameOver.winner === 'draw' ? 'Oyun Berabere' : `${s.gameOver.winner === WHITE ? 'Beyaz' : 'Siyah'} Kazandı`;
+        statusDetail.textContent = s.gameOver.reason;
+      } else if (this.aiThinking) {
+        statusMain.textContent = 'Yapay Zeka Düşünüyor...';
+        statusDetail.textContent = `${diffLabels[s.difficulty]} seviyesinde en iyi hamle aranıyor.`;
+      } else if (this.activeTurnPool) {
+        statusMain.textContent = 'Zincirleme Yeme!';
+        statusDetail.textContent = 'Aynı taşla yemeye devam edin.';
+        statusDetail.classList.add('forced');
+      } else {
+        statusMain.textContent = `Sıra ${s.turn === WHITE ? 'Beyaz\'da' : 'Siyah\'ta'}`;
+        if (s.hasForcedCapture()) {
+          const maxCap = s.legalTurns[0].captures.length;
+          statusDetail.textContent = `Zorunlu yeme! (${maxCap} taşlık hamle mevcut)`;
+          statusDetail.classList.add('forced');
+        } else {
+          statusDetail.textContent = 'Bir taş seçin veya sürükleyin.';
+        }
+      }
+
+      // Zorunlu yeme sayacı
+      const forcedEl = document.getElementById('forcedCountLabel');
+      forcedEl.textContent = s.hasForcedCapture() ? `Zorunlu: ${s.legalTurns[0].captures.length} taş` : '';
+
+      // Hamle geçmişi
+      const histEl = document.getElementById('historyList');
+      document.getElementById('moveCounter').textContent = `${s.notation.length} hamle`;
+      if (s.notation.length === 0) {
+        histEl.innerHTML = '<div class="history-empty">Henüz hamle yapılmadı.</div>';
+      } else {
+        let html = '';
+        for (let i = 0; i < s.notation.length; i += 2) {
+          const moveNum = i / 2 + 1;
+          const wm = s.notation[i];
+          const bm = s.notation[i + 1];
+          const wCls = `history-move ${wm.isPromote ? 'promote' : wm.isCapture ? 'capture' : ''} ${i === s.notation.length - 1 ? 'latest' : ''}`;
+          const bCls = bm ? `history-move ${bm.isPromote ? 'promote' : bm.isCapture ? 'capture' : ''} ${i + 1 === s.notation.length - 1 ? 'latest' : ''}` : '';
+          html += `
+            <div class="history-row">
+              <span class="history-num">${moveNum}.</span>
+              <span class="${wCls}">${wm.text}</span>
+              <span class="${bCls}">${bm ? bm.text : ''}</span>
+            </div>`;
+        }
+        histEl.innerHTML = html;
+        histEl.scrollTop = histEl.scrollHeight;
+      }
+
+      // Geri al ve ipucu butonları
+      document.getElementById('btnUndo').disabled = this.isAnimating || (s.history.length === 0 && !this.activeTurnPool);
+      document.getElementById('btnHint').disabled = this.isAnimating || this.aiThinking || !this._isHumanTurn() || !!s.gameOver;
+    }
+
+    _tickClock(now) {
+      const s = this.state;
+      if (s.timeControl === 'none' || s.gameOver || s.notation.length === 0) {
+        s.lastTick = now;
+        return;
+      }
+      const delta = now - s.lastTick;
+      s.lastTick = now;
+      if (delta <= 0) return;
+
+      s.clocks[s.turn] = Math.max(0, s.clocks[s.turn] - delta);
+      const clockId = s.turn === WHITE ? 'clockWhite' : 'clockBlack';
+      const el = document.getElementById(clockId);
+      if (el) {
+        el.textContent = this._formatClock(s.clocks[s.turn]);
+        el.classList.toggle('low', s.clocks[s.turn] < 15000);
+      }
+
+      if (s.clocks[s.turn] <= 0) {
+        const winner = opponent(s.turn);
+        s.gameOver = {
+          winner,
+          reason: `${s.turn === WHITE ? 'Beyaz\'ın' : 'Siyah\'ın'} süresi doldu!`
+        };
+        this.ai.cancelAll();
+        this.aiThinking = false;
+        this._syncUI();
+        this._checkShowGameOver();
+      }
+    }
+
+    _startLoop() {
+      const loop = (now) => {
+        this._tickClock(now);
+        const validTargets = this._getValidTargetsForSelected();
+        const forcedOrigins = this._getForcedOriginSet();
+        this.renderer.render(now, this.state, this.selected, validTargets, forcedOrigins);
+        this.rafId = requestAnimationFrame(loop);
+      };
+      this.rafId = requestAnimationFrame(loop);
+    }
+  }
+
+  // Oyunu başlat
+  window.addEventListener('DOMContentLoaded', () => {
+    window.damaGame = new GameController();
+  });
+})();
+</script>
+</body>
+</html>
